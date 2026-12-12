@@ -1,0 +1,64 @@
+{
+  "rows_total": 9564,
+  "labelled": 7587,
+  "candidates": 1977,
+  "features": [
+    "koi_period",
+    "koi_time0bk",
+    "koi_impact",
+    "koi_duration",
+    "koi_depth",
+    "koi_prad",
+    "koi_teq",
+    "koi_insol",
+    "koi_model_snr",
+    "koi_steff",
+    "koi_slogg",
+    "koi_srad"
+  ],
+  "leakage_excluded": [
+    "koi_score",
+    "koi_pdisposition",
+    "koi_fpflag_nt",
+    "koi_fpflag_ss",
+    "koi_fpflag_co",
+    "koi_fpflag_ec"
+  ],
+  "models": {
+    "logistic_regression": {
+      "accuracy": 0.8254,
+      "auc": 0.8987,
+      "confusion_matrix": [
+        [
+          812,
+          156
+        ],
+        [
+          109,
+          441
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.9335,
+      "auc": 0.9781,
+      "confusion_matrix": [
+        [
+          922,
+          46
+        ],
+        [
+          55,
+          495
+        ]
+      ]
+    }
+  },
+  "best_model": "random_forest",
+  "candidates_p_over_0_9": 61,
+  "post_claims_to_compare": {
+    "accuracy": 0.948,
+    "auc": 0.984,
+    "candidates_flagged": 349
+  }
+}

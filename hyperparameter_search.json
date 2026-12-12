@@ -1,0 +1,44 @@
+{
+  "baseline_random_forest": {
+    "test_accuracy": 0.9335,
+    "test_auc": 0.9781,
+    "candidates_p_over_0_9": 61
+  },
+  "tuned": [
+    {
+      "model": "random_forest_tuned",
+      "cv_best_auc": 0.9713,
+      "test_accuracy": 0.9328,
+      "test_auc": 0.9771,
+      "candidates_p_over_0_9": 100,
+      "best_params": {
+        "class_weight": "balanced",
+        "max_depth": null,
+        "max_features": "log2",
+        "min_samples_leaf": 1,
+        "min_samples_split": 5,
+        "n_estimators": 639
+      }
+    },
+    {
+      "model": "hist_gradient_boosting_tuned",
+      "cv_best_auc": 0.9768,
+      "test_accuracy": 0.9348,
+      "test_auc": 0.9811,
+      "candidates_p_over_0_9": 305,
+      "best_params": {
+        "l2_regularization": 0.01707685960990949,
+        "learning_rate": 0.039492533179875146,
+        "max_iter": 696,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 80
+      }
+    }
+  ],
+  "post_claims": {
+    "accuracy": 0.948,
+    "auc": 0.984,
+    "candidates_flagged": 349
+  },
+  "note": "Search used 5-fold CV on the training split only; test split used once for final check."
+}

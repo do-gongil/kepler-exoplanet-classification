@@ -1,0 +1,37 @@
+{
+  "method": "40-combo RandomizedSearchCV (5-fold, AUC) on training split only, 44 expanded features, leakage columns excluded, koi_count excluded; test split checked once; candidates rescored with model refit on all labelled rows",
+  "n_features": 44,
+  "cv_best_auc": 0.9865,
+  "test_accuracy": 0.9611,
+  "test_auc": 0.9894,
+  "candidates_total": 1977,
+  "candidates_p_over_0_9": 417,
+  "best_params": {
+    "l2_regularization": 0.00011299516083106625,
+    "learning_rate": 0.2464598838968806,
+    "max_iter": 213,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20
+  },
+  "reference": {
+    "feature_expansion_cv_44": {
+      "cv_auc": 0.986,
+      "cv_accuracy": 0.9461
+    },
+    "tuned_hgb_base12_test": {
+      "accuracy": 0.9348,
+      "auc": 0.9811,
+      "candidates_p_over_0_9": 305
+    },
+    "post_claims": {
+      "accuracy": 0.948,
+      "auc": 0.984,
+      "candidates_flagged": 349
+    }
+  },
+  "notes": [
+    "Candidate count uses a model refit on all labelled rows; earlier counts (61/100/305) used training-split models, so compare with care.",
+    "TCE statistics missingness is disposition-correlated (CONFIRMED 0.4% / FALSE POSITIVE 13.8% / CANDIDATE 23.3%).",
+    "High candidate probability is not a confirmed planet."
+  ]
+}

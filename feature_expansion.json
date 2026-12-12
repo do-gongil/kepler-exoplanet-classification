@@ -1,0 +1,65 @@
+{
+  "method": "5-fold CV on the training split only (same split as hyperparameter search); test split untouched; tuned HGB params reused without retuning",
+  "excluded_leakage_columns": [
+    "koi_score",
+    "koi_pdisposition",
+    "koi_fpflag_nt",
+    "koi_fpflag_ss",
+    "koi_fpflag_co",
+    "koi_fpflag_ec"
+  ],
+  "notes": [
+    "koi_ingress, koi_sage, koi_model_chisq are entirely missing in the cumulative table and were dropped.",
+    "TCE statistics are missing for 0.4% of CONFIRMED vs 13.8% of FALSE POSITIVE vs 23.3% of CANDIDATE rows; missingness itself is disposition-correlated, so treat that tier with care.",
+    "koi_count (candidates per system, median 2 for CONFIRMED vs 1 for others) is a multiplicity proxy and is reported separately."
+  ],
+  "post_claims": {
+    "accuracy": 0.948,
+    "auc": 0.984,
+    "candidates_flagged": 349
+  },
+  "results": [
+    {
+      "feature_set": "base12",
+      "n_features": 12,
+      "cv_auc": 0.9766,
+      "cv_accuracy_at_0_5": 0.9268
+    },
+    {
+      "feature_set": "base12+engineered",
+      "n_features": 26,
+      "cv_auc": 0.9771,
+      "cv_accuracy_at_0_5": 0.9287
+    },
+    {
+      "feature_set": "base12+physical",
+      "n_features": 21,
+      "cv_auc": 0.9786,
+      "cv_accuracy_at_0_5": 0.9341
+    },
+    {
+      "feature_set": "base12+engineered+physical",
+      "n_features": 35,
+      "cv_auc": 0.9788,
+      "cv_accuracy_at_0_5": 0.9338
+    },
+    {
+      "feature_set": "+tce_stats",
+      "n_features": 38,
+      "cv_auc": 0.9825,
+      "cv_accuracy_at_0_5": 0.9402
+    },
+    {
+      "feature_set": "+tce_stats+uncertainties",
+      "n_features": 44,
+      "cv_auc": 0.986,
+      "cv_accuracy_at_0_5": 0.9461
+    },
+    {
+      "feature_set": "+tce_stats+uncertainties+koi_count",
+      "n_features": 45,
+      "cv_auc": 0.9879,
+      "cv_accuracy_at_0_5": 0.9509
+    }
+  ]
+}
