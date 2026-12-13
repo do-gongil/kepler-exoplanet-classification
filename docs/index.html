@@ -55,6 +55,31 @@
   .crumbs button[aria-current="step"] { color: #fff; background: var(--violet); box-shadow: inset 0 -4px 8px rgba(164, 143, 255, 0.35); }
   .crumbs button[disabled] { opacity: 0.35; cursor: default; }
   .crumbs .sep { color: var(--text-2); opacity: 0.5; font-size: 12px; }
+  .top { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .top h1 { flex-basis: 100%; }
+  .charts-btn { display: inline-flex; align-items: center; gap: 7px; background: var(--hud-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 8px 13px; border-radius: 12px; }
+  .charts-btn svg { width: 15px; height: 15px; }
+  .charts-btn[aria-pressed="true"] { color: #fff; background: var(--violet); border-color: transparent; box-shadow: inset 0 -4px 8px rgba(164, 143, 255, 0.35); }
+
+  .views { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); width: fit-content; }
+  .views button { font-size: 13px; color: var(--text-2); background: none; border: 0; border-radius: 7px; padding: 4px 10px; cursor: pointer; transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out); }
+  .views button:hover { color: var(--text); }
+  .views button[aria-pressed="true"] { color: #fff; background: var(--violet); box-shadow: inset 0 -4px 8px rgba(164, 143, 255, 0.35); }
+  .rates { margin: 4px 0 8px; flex-wrap: wrap; }
+  .scales { flex-wrap: wrap; margin: 0 0 16px; }
+  .group-label { margin: 0 0 6px !important; font-size: 13px !important; color: var(--text-2); }
+  .now { margin-bottom: 14px; padding: 6px 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .charts { top: 132px; left: 24px; right: 428px; bottom: 112px; display: flex; flex-direction: column; overflow: hidden; }
+  .charts[hidden] { display: none; }
+  .cbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
+  .cbar h2 { margin: 0 auto 0 0; font-size: 16px; font-weight: 500; }
+  .pill { color: var(--text-2); font-size: 13px; white-space: nowrap; padding: 3px 11px; border-radius: 32px; border: 1px solid var(--line); box-shadow: inset 0 -7px 11px rgba(164, 143, 255, 0.12); }
+  .icon-btn { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; color: var(--text-2); }
+  .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+  .icon-btn svg { width: 15px; height: 15px; }
+  #plot { flex: 1; min-height: 0; }
 
   .panel { top: 24px; right: 24px; width: 380px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden; }
   .panel .head { padding: 20px 20px 4px; }
@@ -151,6 +176,11 @@
     .dock { left: 12px; right: 12px; bottom: calc(46vh + 24px); max-width: none; }
     .find input { width: 100%; }
     .hint { display: none; }
+    .charts { top: 150px; left: 12px; right: 12px; bottom: 12px; z-index: 3; }  /* on phones the charts take the screen; close them to reach the filters */
+    .crumbs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .crumbs button { white-space: nowrap; padding: 5px 8px; font-size: 12px; }
+    .cbar h2 { font-size: 15px; flex-basis: 100%; }
+    .top { gap: 10px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -162,10 +192,29 @@
   <h1>Kepler Planet Explorer</h1>
   <nav class="crumbs glass" aria-label="Where you are">
     <button type="button" data-level="galaxy">Milky Way</button><span class="sep" aria-hidden="true">›</span>
+    <button type="button" data-level="solar">Solar System</button><span class="sep" aria-hidden="true">›</span>
     <button type="button" data-level="field">Kepler field</button><span class="sep" aria-hidden="true">›</span>
     <button type="button" data-level="system" id="crumbSystem" disabled>Star system</button>
   </nav>
+  <button class="ghost charts-btn" type="button" id="chartsBtn" aria-pressed="false" aria-controls="charts">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V4M11.5 11V9"/></svg>Charts
+  </button>
 </div>
+
+<section class="hud charts glass" id="charts" hidden aria-labelledby="chartsTitle">
+  <div class="cbar">
+    <h2 id="chartsTitle">Orbital period × planet radius</h2>
+    <div class="views" role="group" aria-label="Chart">
+      <button type="button" data-view="pr" aria-pressed="true">Orbits</button>
+      <button type="button" data-view="sky" aria-pressed="false">Sky map</button>
+    </div>
+    <span class="pill" id="shown">Loading…</span>
+    <button class="icon-btn" type="button" id="chartsClose" aria-label="Close charts">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+  <div id="plot" role="img" aria-label="Plot of Kepler objects; click a dot to fly to its star"></div>
+</section>
 
 <aside class="hud panel glass" aria-live="polite">
   <div class="head"><h2 id="pTitle">The Milky Way</h2><p class="sub" id="pSub"></p></div>
@@ -179,7 +228,7 @@
     <input id="q" type="search" placeholder="Fly to a KOI or star, e.g. K00351" autocomplete="off" spellcheck="false" aria-describedby="findMsg">
   </form>
   <p class="find-msg" id="findMsg" role="status"></p>
-  <p class="hint">Drag to look around · scroll to zoom · <kbd>Esc</kbd> goes back · <a href="explorer.html">Charts view</a></p>
+  <p class="hint">Drag to look around · scroll to zoom · <kbd>Esc</kbd> goes back</p>
 </div>
 
 <div class="label" id="lblSun">Sun<small>you are here</small></div>

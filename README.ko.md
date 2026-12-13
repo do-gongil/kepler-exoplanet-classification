@@ -10,17 +10,27 @@
 NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오탐으로 분류하고, 아직 확인되지 않은 후보에 확률을 매깁니다.
 "정확도 94.8%, AUC 0.984, 90% 이상 후보 349개"라는 소셜미디어 게시물을 검증하면서 시작했습니다. 그 숫자 중 얼마만큼이 **데이터 누수 없이** 나오는지 확인합니다.
 
-**[라이브 우주 지도](https://do-gongil.github.io/kepler-exoplanet-classification/)**: 우리 은하에서 출발해 Kepler가 바라본 하늘 조각으로 날아가, 9,201개 천체 중 어느 것이든 찾아갈 수 있습니다. 같은 데이터를 그래프로 보려면 [차트 보기](https://do-gongil.github.io/kepler-exoplanet-classification/explorer.html)를 여세요.
+**[라이브 우주 지도](https://do-gongil.github.io/kepler-exoplanet-classification/)**: 한 페이지에서 우리 은하 → 태양계 → 오르트 구름 너머 Kepler가 바라본 하늘 조각 → 9,201개 천체 각각의 행성계까지 이어서 탐험합니다. 위쪽 **Charts** 버튼을 누르면 같은 천체를 그래프로 볼 수 있습니다.
 
 ## Demo
 
-**우주 지도** (`docs/index.html`): 우리 은하(설명용 입자 모델)와 중심에서 26,700광년 떨어진 태양. 보라색 원뿔이 Kepler의 시선 방향이고, 그 안의 별들은 실제 방향과 추정 거리에 놓여 있습니다. 별을 클릭하거나 검색하면 그 행성계로 날아갑니다.
+여정은 **은하 › 태양계 › Kepler 시야 › 행성계** 순서입니다(위쪽 경로 버튼, `Esc`로 한 단계 뒤로).
+
+**우리 은하**: 설명용 입자 모델이며, 태양은 중심에서 26,700광년 떨어져 있습니다. 보라색 원뿔이 Kepler의 시선 방향이고, 그 안의 별들은 실제 방향과 추정 거리에 놓여 있습니다.
 
 ![우주 지도](docs/screenshots/space.png)
 
+**태양계**: NASA JPL 근사 궤도 요소(1800–2050년 유효)로 계산한 오늘 날짜의 실제 행성 위치와 실제 크기의 궤도, 시간 흐름 조절. 행성 점만 크게 키웠고 나머지는 실제 축척입니다. 버튼으로 내행성 · 거대 행성 · 카이퍼 벨트 · 태양권계면(~120 AU) · 오르트 구름(~2,000–100,000 AU, 직접 관측된 적이 없어 모델로 그림) 단계를 오갈 수 있고, 보라색 선이 Kepler 시야 방향을 가리킵니다.
+
+![태양계](docs/screenshots/solar.png)
+
+![오르트 구름](docs/screenshots/oort.jpg)
+
+**Kepler 시야와 행성계**: 별을 클릭하거나 검색하면 그 행성계로 날아갑니다.
+
 ![우주 지도 속 행성계](docs/screenshots/space-system.jpg)
 
-**차트 보기** (`docs/explorer.html`)는 같은 천체를 그래프로 보여줍니다.
+**Charts**(위쪽 버튼)는 같은 천체를 지도 위에 그래프로 보여줍니다. 필터는 지도와 공유하고, 점을 클릭하면 그 별로 날아갑니다.
 
 **탐색기**: KOI 9,201개를 궤도 주기 × 행성 반지름으로 표시합니다. 후보는 모델 확률에 따라 색이 달라지고, 범례가 곧 필터입니다.
 
@@ -85,7 +95,7 @@ flowchart LR
     F --> R["kepler_retune_expanded.py<br/>재튜닝 · 전체 행으로 재학습"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
     R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
     TAP -->|"적경·적위 + DR25 거리"| POS["kepler_positions.csv"]
-    RJ --> S["make_site_data.py"] --> SITE["docs/data.json<br/>→ index.html (우주 지도) · explorer.html (차트)"]
+    RJ --> S["make_site_data.py"] --> SITE["docs/data.json<br/>→ index.html (우주 지도 + 차트)"]
     POS --> S
 ```
 
@@ -132,13 +142,16 @@ kepler-exoplanet-classification/
 ├── *.json, candidates_scored*.csv   커밋된 결과 요약
 ├── requirements.txt
 └── docs/                            GitHub Pages 루트
-    ├── index.html, space.js         3D 우주 지도 (three.js는 CDN)
-    ├── geo.js                       적도 좌표 → 은하 좌표, 태양 위치
-    ├── find.js                      두 페이지가 함께 쓰는 검색 파서
-    ├── explorer.html                차트 보기 (Plotly는 CDN)
+    ├── index.html, space.js         우주 지도: 단계, 카메라 이동, 패널 (three.js는 CDN)
+    ├── solar.js                     태양계 장면: 행성, 소행성대·카이퍼 벨트, 태양권계면, 오르트 구름
+    ├── charts.js                    차트 오버레이 (Plotly는 처음 열 때 로드)
+    ├── points.js                    공용 점 셰이더와 빛 번짐 텍스처
+    ├── geo.js                       하늘 좌표 → 은하 좌표, 행성 위치 (JPL 궤도 요소)
+    ├── find.js                      검색 파서
+    ├── explorer.html                이전 차트 주소 → index.html#charts 로 이동
     ├── data.json                    KOI 9,201개의 주기·반지름·모델 확률·하늘 좌표·거리
     ├── fonts/geist-latin.woff2      자체 호스팅 Geist 폰트
-    └── screenshots/                 README 스크린샷 (6)
+    └── screenshots/                 README 스크린샷 (8)
 ```
 
 ## Running
@@ -173,6 +186,7 @@ node check_site.js && node check_geo.mjs # 자체 점검
 - 마지막 단계 이전의 후보 개수는 학습 분할로 학습한 모델 기준이고, 최종 417개는 학습용 데이터 전체로 다시 학습한 모델 기준입니다.
 - 기본 특징에 들어 있는 `koi_time0bk`(통과 시각 기준점)는 물리량보다 관측 시기를 일부 반영할 수 있습니다.
 - 우주 지도의 은하는 발표된 막대·나선팔 모양을 바탕으로 한 설명용 모델이며(태양은 중심에서 26,700광년), 데이터로 배치한 것은 Kepler 별뿐입니다.
+- 태양계 위치는 JPL 근사 궤도 요소를 쓰며 1800–2050년 사이에 1도 미만의 오차로 맞습니다. 소행성대·카이퍼 벨트·오르트 구름은 알려진 범위를 바탕으로 한 모델입니다.
 - 탐색기의 거리는 Gaia 시차가 아니라 Kepler DR25 항성 테이블의 등시선 적합값(Mathur et al. 2017)이며, 오차 중앙값이 약 ±22%입니다. 적합 거리가 0이거나 10,000 pc를 넘는 별 30개는 거리 미상으로 처리했고, 3D 보기에서는 16,000광년보다 먼 별(1% 미만)을 뺐습니다.
 
 ## Data source

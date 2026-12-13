@@ -10,17 +10,27 @@ English · [한국어](README.ko.md)
 Classifies Kepler Objects of Interest (KOI) from the NASA Exoplanet Archive as confirmed planets or false positives, then scores the unconfirmed candidates.
 It started as a check of a social-media post claiming 94.8% accuracy, AUC 0.984 and 349 candidates above 90% — how much of that is reachable **without data leakage**?
 
-**[Live space map](https://do-gongil.github.io/kepler-exoplanet-classification/)**: fly from the Milky Way into the slice of sky Kepler watched and visit any of its 9,201 objects. The [charts view](https://do-gongil.github.io/kepler-exoplanet-classification/explorer.html) shows the same data as plots.
+**[Live space map](https://do-gongil.github.io/kepler-exoplanet-classification/)**: one page that goes from the Milky Way into the Solar System, out past the Oort cloud to the slice of sky Kepler watched, and into any of its 9,201 objects. A **Charts** button shows the same objects as plots.
 
 ## Demo
 
-**Space map** (`docs/index.html`): the Milky Way (an illustrative particle model) with the Sun 26,700 light-years from the centre. The violet cone is Kepler's line of sight; its stars are placed at their real direction and estimated distance. Click a star, or search, to fly into its system.
+The journey runs **Milky Way › Solar System › Kepler field › star system** (breadcrumbs at the top; `Esc` steps back).
+
+**Milky Way**: an illustrative particle model with the Sun 26,700 light-years from the centre. The violet cone is Kepler's line of sight; its stars are placed at their real direction and estimated distance.
 
 ![Space map](docs/screenshots/space.png)
 
+**Solar System**: planets at their real positions for today's date (NASA JPL approximate orbital elements, valid 1800–2050) on real-size orbits, with time controls. Planet dots are enlarged; everything else is to scale. Buttons jump between scales: inner planets, giants, the Kuiper belt, the heliopause (~120 AU) and the Oort cloud (~2,000–100,000 AU, drawn as a model since it has never been observed directly). A violet line points toward the Kepler field.
+
+![Solar System](docs/screenshots/solar.png)
+
+![The Oort cloud](docs/screenshots/oort.jpg)
+
+**Kepler field and star systems**: click a star, or search, to fly into its system.
+
 ![A star system in the space map](docs/screenshots/space-system.jpg)
 
-The **charts view** (`docs/explorer.html`) plots the same objects:
+**Charts** (button at the top) plots the same objects over the map. Filters are shared with the map, and clicking a dot flies to that star:
 
 **Explorer**: 9,201 KOIs by orbital period × planet radius. Candidates are coloured by the model's probability; the legend doubles as the filter.
 
@@ -85,7 +95,7 @@ flowchart LR
     F --> R["kepler_retune_expanded.py<br/>retune · refit on all rows"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
     R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
     TAP -->|"ra · dec + DR25 distance"| POS["kepler_positions.csv"]
-    RJ --> S["make_site_data.py"] --> SITE["docs/data.json<br/>→ index.html (space map) · explorer.html (charts)"]
+    RJ --> S["make_site_data.py"] --> SITE["docs/data.json<br/>→ index.html (space map + charts)"]
     POS --> S
 ```
 
@@ -132,13 +142,16 @@ kepler-exoplanet-classification/
 ├── *.json, candidates_scored*.csv   committed result summaries
 ├── requirements.txt
 └── docs/                            GitHub Pages root
-    ├── index.html, space.js         the 3D space map (three.js from CDN)
-    ├── geo.js                       equatorial → Galactic coordinates, Sun position
-    ├── find.js                      search parser shared by both pages
-    ├── explorer.html                the charts view (Plotly from CDN)
+    ├── index.html, space.js         the space map: levels, camera flights, panel (three.js from CDN)
+    ├── solar.js                     Solar System scene: planets, belts, heliopause, Oort cloud
+    ├── charts.js                    charts overlay (Plotly loaded on first open)
+    ├── points.js                    shared point shader and glow textures
+    ├── geo.js                       sky → Galactic coordinates, planet positions (JPL elements)
+    ├── find.js                      search parser
+    ├── explorer.html                redirect: old charts link → index.html#charts
     ├── data.json                    9,201 KOIs: period, radius, model probability, sky position, distance
     ├── fonts/geist-latin.woff2      self-hosted Geist
-    └── screenshots/                 README screenshots (6)
+    └── screenshots/                 README screenshots (8)
 ```
 
 ## Running
@@ -173,6 +186,7 @@ node check_site.js && node check_geo.mjs # self-checks
 - Candidate counts before the last step came from training-split models; the final 417 came from a model refit on all labelled rows.
 - `koi_time0bk` (transit epoch) is among the base features and may partly encode observation timing rather than physics.
 - The Milky Way in the space map is an illustrative model (published bar and arm shapes, Sun at 26,700 ly); only the Kepler stars are placed from data.
+- Solar System positions use JPL's approximate elements, good to a fraction of a degree between 1800 and 2050; the belts and the Oort cloud are drawn as models of their published extent.
 - Distances in the explorer come from the Kepler DR25 stellar table (isochrone fits, Mathur et al. 2017), not Gaia parallaxes; the median uncertainty is about ±22%. 30 stars with fitted distances of 0 or above 10,000 pc are treated as unknown, and the 3D view leaves out the under 1% of stars beyond 16,000 light-years.
 
 ## Data source

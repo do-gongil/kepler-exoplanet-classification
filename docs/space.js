@@ -3,7 +3,10 @@
 // DR25 estimated distance (see geo.js). Unit: light-year in the Galaxy scene, arbitrary in a system.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { worldPosition, SUN, LY_PER_PC, FIELD } from "./geo.js";
+import { worldPosition, SUN, LY_PER_PC, FIELD, jd, AU_PER_LY } from "./geo.js";
+import { pointMaterial, pointCloud, mulberry32, setPointScale, glowTexture } from "./points.js";
+import { createSolar } from "./solar.js";
+import { createCharts } from "./charts.js";
 
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,50 +43,7 @@ controls.zoomSpeed = 1.2;
 const galaxyScene = new THREE.Scene();
 const systemScene = new THREE.Scene();
 let scene = galaxyScene;
-const pointMaterials = [];
-
-// Soft round points sized in world units; sub-pixel points fade instead of popping.
-// fadeNear (world units): points closer than this to the camera fade out, so the model Galaxy never smothers the view
-function pointMaterial(additive, minPx = 1.2, maxPx = 48, fadeNear = 0) {
-  const m = new THREE.ShaderMaterial({
-    uniforms: { uScale: { value: 1 }, uMin: { value: minPx }, uMax: { value: maxPx }, uFadeNear: { value: fadeNear } },
-    vertexShader: `
-      attribute vec3 aColor; attribute float aSize; attribute float aAlpha;
-      uniform float uScale, uMin, uMax, uFadeNear;
-      varying vec3 vColor; varying float vAlpha;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * mv;
-        float px = aSize * uScale / -mv.z;
-        vAlpha = aAlpha * clamp(px / uMin, 0.15, 1.0);
-        if (uFadeNear > 0.0) vAlpha *= smoothstep(uFadeNear * 0.35, uFadeNear, -mv.z);
-        gl_PointSize = clamp(px, uMin, uMax);
-        vColor = aColor;
-      }`,
-    fragmentShader: `
-      varying vec3 vColor; varying float vAlpha;
-      void main() {
-        float d = length(gl_PointCoord - 0.5);
-        if (d > 0.5 || vAlpha <= 0.0) discard;
-        gl_FragColor = vec4(vColor, vAlpha * smoothstep(0.5, 0.05, d));
-      }`,
-    transparent: true, depthWrite: false,
-    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-  });
-  pointMaterials.push(m);
-  return m;
-}
-function pointCloud(pos, col, size, alpha, material) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-  g.setAttribute("aAlpha", new THREE.BufferAttribute(alpha, 1));
-  return new THREE.Points(g, material);
-}
-
 // ---------- the Milky Way (illustrative model) ----------
-function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function makeGalaxy(n) {
   const rand = mulberry32(7), gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), alpha = new Float32Array(n);
@@ -176,7 +136,6 @@ function buildStars() {
   keplerPoints.renderOrder = 2;
   galaxyScene.add(keplerPoints);
   restyleStars();
-  resize();  // the new material needs the pixel scale too
 }
 
 // colour each star by its "best" visible object: confirmed > candidate (highest p) > false positive
@@ -212,14 +171,6 @@ function starTint(t) {
   if (!t) return "#fff4e8";
   if (t < 3700) return "#ffb27a"; if (t < 5200) return "#ffd6a0"; if (t < 6000) return "#fff1dc";
   if (t < 7500) return "#f6f3ff"; return "#d4dcff";
-}
-function glowTexture() {
-  const c = document.createElement("canvas"); c.width = c.height = 128;
-  const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.18, "rgba(255,255,255,0.55)");
-  r.addColorStop(0.45, "rgba(164,143,255,0.22)"); r.addColorStop(1, "rgba(124,92,255,0)");
-  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
 }
 const GLOW = glowTexture();
 systemScene.add(skyShell(1500, 900, 11));
@@ -264,6 +215,18 @@ function placePlanets(t) {
   }
 }
 
+// ---------- the Solar System ----------
+const solar = createSolar();
+const RATES = [[0, "Pause"], [1, "Day/s"], [7, "Week/s"], [30, "Month/s"], [365, "Year/s"]];
+// the Solar System spans 1 AU to 100,000 AU: jump between scales instead of scrolling through five decades
+const SCALES = [["Inner planets", 4], ["Giants", 48], ["Kuiper belt", 170], ["Heliopause", 520], ["Oort cloud", 270000]];
+const SCALE_DIR = new THREE.Vector3(0.18, 0.55, 0.82).normalize();
+let simJD = jd(new Date()), rate = reduceMotion ? 0 : 7, focusBody = null, lastFocusPos = new THREE.Vector3();
+solar.setDate(simJD);
+const SOLAR_HOME = { pos: new THREE.Vector3(3, 10, 16), target: new THREE.Vector3(0, 0, 0) };
+const fmtDate = d => new Date((d - 2440587.5) * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const lightTime = au => { const s = au * 499.005; return s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`; };
+
 // ---------- levels and camera flights ----------
 let level = "galaxy", tween = null;
 const ease = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -281,36 +244,65 @@ const PRESET = {
   },
 };
 function setLimits(min, max) { controls.minDistance = min; controls.maxDistance = max; }
+function setScene(s) {
+  if (scene === s) return;
+  controls.zoomSpeed = 1.2;
+  scene = s; focusBody = null;
+  if (!reduceMotion) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+  if (s !== systemScene && location.hash.startsWith("#kic=")) history.replaceState(null, "", location.pathname + location.search);
+}
+function placeField() {  // jump straight into the Kepler field view
+  setScene(galaxyScene); level = "field";
+  const p = PRESET.field(); setLimits(p.min, p.max); flyTo(p.pos, p.target, 0);
+}
 
 function goGalaxy(ms = 1800) {
-  leaveSystem();
+  if (scene !== galaxyScene) {  // leaving the Sun behind: start near it, then pull back
+    setScene(galaxyScene);
+    flyTo(sunPos.clone().add(new THREE.Vector3(-400, 300, 400)), sunPos.clone(), 0);
+  }
   level = "galaxy"; const p = PRESET.galaxy(); setLimits(p.min, p.max); flyTo(p.pos, p.target, ms); renderPanel();
 }
+function goSolar(ms = 1800) {
+  const arrive = () => {
+    setScene(solar.scene); level = "solar"; setLimits(0.3, 400000); controls.zoomSpeed = 2.4;
+    flyTo(new THREE.Vector3(0, 120000, 260000), new THREE.Vector3(), 0);    // arrive from beyond the Oort cloud
+    flyTo(SOLAR_HOME.pos.clone(), SOLAR_HOME.target.clone(), ms ? 2600 : 0);
+    renderPanel();
+  };
+  if (ms && scene === galaxyScene) {
+    const from = camera.position.clone().sub(sunPos).normalize();
+    flyTo(sunPos.clone().addScaledVector(from, 60), sunPos.clone(), 1400, arrive);
+  } else arrive();
+}
 function goField(ms = 1800) {
-  leaveSystem();
+  if (scene === solar.scene && ms) {
+    // head out along Kepler's line of sight, past the Oort cloud, then cross into the Galaxy scene
+    focusBody = null;
+    flyTo(solar.keplerDir.clone().multiplyScalar(240000), solar.keplerDir.clone().multiplyScalar(600000), 1600, () => {
+      setScene(galaxyScene);
+      flyTo(sunPos.clone().addScaledVector(fieldDir, -40).add(new THREE.Vector3(0, 15, 0)), sunPos.clone().addScaledVector(fieldDir, 400), 0);
+      level = "field"; const p = PRESET.field(); setLimits(p.min, p.max); flyTo(p.pos, p.target, 1800); renderPanel();
+    });
+    return;
+  }
+  if (scene !== galaxyScene) { placeField(); renderPanel(); return; }
   level = "field"; const p = PRESET.field(); setLimits(p.min, p.max); flyTo(p.pos, p.target, ms); renderPanel();
-}
-function leaveSystem() {
-  if (scene === systemScene) { scene = galaxyScene; fadeIn(); history.replaceState(null, "", location.pathname + location.search); }
-}
-function fadeIn() {
-  if (reduceMotion) return;
-  canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
 }
 function openSystem(kepid, { fly = true } = {}) {
   const star = starByKepid.get(kepid);
   if (!star) return;
+  if (scene !== galaxyScene) { placeField(); fly = fly && !!star.pos; }
   const enter = () => {
     buildSystem(star);
-    scene = systemScene; level = "system";
+    setScene(systemScene); level = "system";
     setLimits(4, 160);
     const d = Math.max(16, system.rOut * 1.9);
     flyTo(new THREE.Vector3(0, d * 0.45, d), new THREE.Vector3(0, 0, 0), 0);
-    fadeIn(); renderPanel();
+    renderPanel(); charts.redraw();
     history.replaceState(null, "", "#kic=" + kepid);
   };
-  if (fly && star.pos && scene === galaxyScene) {
-    // dive: swing in close to the star, then cross into its system
+  if (fly && star.pos) {
     const from = camera.position.clone().sub(star.pos).normalize();
     flyTo(star.pos.clone().addScaledVector(from, 40), star.pos.clone(), 1500, enter);
   } else enter();
@@ -318,10 +310,10 @@ function openSystem(kepid, { fly = true } = {}) {
 
 // ---------- panel ----------
 const counts = { C: 0, K: 0, F: 0 };
+const filters = { show, get pMin() { return pMin; } };
 function renderPanel() {
-  for (const b of document.querySelectorAll(".crumbs button")) b.toggleAttribute("aria-current", false);
-  const cur = document.querySelector(`.crumbs button[data-level="${level}"]`);
-  cur.setAttribute("aria-current", "step");
+  for (const b of document.querySelectorAll(".crumbs button")) b.removeAttribute("aria-current");
+  document.querySelector(`.crumbs button[data-level="${level}"]`).setAttribute("aria-current", "step");
   $("crumbSystem").disabled = level !== "system";
   $("crumbSystem").textContent = level === "system" ? `KIC ${system.star.kepid}` : "Star system";
   const body = $("pBody");
@@ -338,14 +330,47 @@ function renderPanel() {
         <dt>Field centre</dt><dd>Galactic l 76.3°, b +13.5°</dd>
         <dt>Sun to Galactic Centre</dt><dd>26,700 light-years</dd>
       </dl>
-      <button class="primary" type="button" id="goField">Fly to the Kepler field →</button>
+      <div class="actions"><button class="primary" type="button" id="goSolar">Enter the Solar System →</button><button class="ghost" type="button" id="skipField">Skip to the Kepler field</button></div>
       <p class="note" style="margin-top:16px">The Galaxy's arms and bar are a model drawn from published shapes. The Kepler stars are real: each sits at its measured direction and estimated distance (NASA DR25, median error about ±22%).</p>`;
+    $("goSolar").onclick = () => goSolar();
+    $("skipField").onclick = () => goField();
+  } else if (level === "solar") {
+    $("pTitle").textContent = "The Solar System";
+    $("pSub").textContent = fmtDate(simJD);
+    body.innerHTML = `
+      <div class="views rates" role="group" aria-label="Time speed">
+        ${RATES.map(([r, name]) => `<button type="button" data-rate="${r}" aria-pressed="${r === rate}">${name}</button>`).join("")}
+      </div>
+      <button class="ghost now" type="button" id="now">Back to today</button>
+      <p class="group-label">Jump to a scale</p>
+      <div class="views scales" role="group" aria-label="Zoom to">
+        ${SCALES.map(([name, d]) => `<button type="button" data-d="${d}" aria-pressed="false">${name}</button>`).join("")}
+      </div>
+      <dl class="facts">
+        <dt>Earth to Sun</dt><dd>1 AU · light takes 8 min 19 s</dd>
+        <dt>Neptune</dt><dd>30 AU · 4.2 light-hours</dd>
+        <dt>Heliopause</dt><dd>~120 AU · Voyager 1 crossed in 2012</dd>
+        <dt>Oort cloud</dt><dd>~2,000–100,000 AU · up to 1.6 ly</dd>
+        <dt>Typical Kepler star</dt><dd>${fmtLy(2770)} ly ≈ ${Math.round(2770 * AU_PER_LY / 1e6)} million AU</dd>
+      </dl>
+      <p>The violet line points at the Kepler field. Even the outer Oort cloud is less than a thousandth of the way to a typical Kepler star.</p>
+      <div class="actions"><button class="primary" type="button" id="goField">Continue to the Kepler field →</button></div>
+      <p class="note" style="margin-top:16px">Orbits and positions are real (NASA JPL approximate elements, good for 1800–2050); planet dots are enlarged so they can be seen. The Oort cloud has never been observed directly: its size is inferred from long-period comets, so it is drawn as a model. Click a planet to follow it.</p>`;
+    for (const b of body.querySelectorAll("[data-rate]")) b.onclick = () => {
+      rate = +b.dataset.rate;
+      for (const o of body.querySelectorAll("[data-rate]")) o.setAttribute("aria-pressed", o === b);
+    };
+    for (const b of body.querySelectorAll("[data-d]")) b.onclick = () => {
+      focusBody = null;
+      flyTo(SCALE_DIR.clone().multiplyScalar(+b.dataset.d), new THREE.Vector3(), 1600);
+    };
+    $("now").onclick = () => { simJD = jd(new Date()); solar.setDate(simJD); $("pSub").textContent = fmtDate(simJD); };
     $("goField").onclick = () => goField();
   } else if (level === "field") {
     $("pTitle").textContent = "The Kepler field";
-    $("pSub").textContent = `${stars.filter(s => s.visible).length.toLocaleString("en")} of ${stars.length.toLocaleString("en")} stars shown`;
+    updateFieldSub();
     body.innerHTML = `
-      <p>Each dot is a star where Kepler saw something dim regularly, as if a planet passed in front of it. <strong>Click a star</strong> to visit its planets.</p>
+      <p>Each dot is a star where Kepler saw something dim regularly, as if a planet passed in front of it. <strong>Click a star</strong> to visit its planets, or open <strong>Charts</strong> to see them as plots.</p>
       ${[["C", "Confirmed planets", "background:var(--confirmed)", ""], ["K", "Candidates", "", "diamond"], ["F", "False positives", "background:var(--false-pos)", ""]].map(([k, name, st, cls]) =>
         `<button class="layer" type="button" data-k="${k}" aria-pressed="${show[k]}"><span class="swatch ${cls}" style="${st}"></span><span class="name">${name}</span><span class="count">${counts[k].toLocaleString("en")}</span><span class="switch"></span></button>`).join("")}
       <div class="threshold">
@@ -354,8 +379,8 @@ function renderPanel() {
         <div class="scale"><span>Unlike known planets</span><span>Like known planets</span></div>
       </div>
       <p class="note">Candidate colour is this project's model estimate of how closely each one resembles confirmed planets. It is a guess, not a discovery. A star takes the colour of its most planet-like object.</p>`;
-    for (const b of body.querySelectorAll(".layer")) b.onclick = () => { show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute("aria-pressed", show[b.dataset.k]); restyleStars(); updateFieldSub(); };
-    $("pMin").oninput = e => { pMin = +e.target.value; $("pOut").value = pct(pMin); restyleStars(); updateFieldSub(); };
+    for (const b of body.querySelectorAll(".layer")) b.onclick = () => { show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute("aria-pressed", show[b.dataset.k]); filtersChanged(); };
+    $("pMin").oninput = e => { pMin = +e.target.value; $("pOut").value = pct(pMin); filtersChanged(); };
   } else {
     const s = system.star, r0 = s.rows[0], teff = D.koi_steff[r0], ps = system.planets, hasGuess = ps.some(q => q.p != null);
     $("pTitle").textContent = `Star KIC ${s.kepid}`;
@@ -371,47 +396,68 @@ function renderPanel() {
     $("backField").onclick = () => goField(0);
   }
 }
-const updateFieldSub = () => { $("pSub").textContent = `${stars.filter(s => s.visible).length.toLocaleString("en")} of ${stars.length.toLocaleString("en")} stars shown`; };
+function filtersChanged() { restyleStars(); updateFieldSub(); charts.redraw(); }
+function updateFieldSub() { if (level === "field") $("pSub").textContent = `${stars.filter(s => s.visible).length.toLocaleString("en")} of ${stars.length.toLocaleString("en")} stars shown`; }
 for (const b of document.querySelectorAll(".crumbs button")) b.onclick = () => {
-  if (b.dataset.level === "galaxy") goGalaxy(); else if (b.dataset.level === "field") goField(level === "system" ? 0 : 1800);
+  const l = b.dataset.level;
+  if (l === "galaxy") goGalaxy(); else if (l === "solar") goSolar(scene === galaxyScene ? 1800 : 0); else if (l === "field") goField(level === "solar" ? 1800 : level === "system" ? 0 : 1800);
 };
 addEventListener("keydown", e => {
   if (e.key !== "Escape" || e.target.matches("input")) return;
-  if (level === "system") goField(0); else if (level === "field") goGalaxy();
+  if (charts.open) { closeCharts(); return; }
+  if (level === "system") goField(0); else if (level === "field") goSolar(0); else if (level === "solar") goGalaxy();
 });
+
+// ---------- charts (shared filters; picking a dot flies the map to that star) ----------
+let charts = { open: false, redraw() {}, show() {}, hide() {} };
+const chartsBtn = $("chartsBtn");
+function openCharts() {
+  if (level === "galaxy" || level === "solar") { placeField(); renderPanel(); }
+  charts.show(); chartsBtn.setAttribute("aria-pressed", "true"); tip.hidden = true;
+}
+function closeCharts() { charts.hide(); chartsBtn.setAttribute("aria-pressed", "false"); }
+chartsBtn.onclick = () => charts.open ? closeCharts() : openCharts();
+$("chartsClose").onclick = closeCharts;
 
 // ---------- hover and click ----------
 const tip = $("tip"), v = new THREE.Vector3();
-let hovered = null, downAt = null;
+let downAt = null;
 function screenOf(p) { v.copy(p).project(camera); return v.z < 1 ? [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] : null; }
-function pickStar(x, y) {
-  let best = null, bestD = 14;
-  for (const s of stars) {
-    if (!s.visible) continue;
-    const sp = screenOf(s.pos); if (!sp) continue;
+function nearest(items, posOf, x, y, max = 14) {
+  let best = null, bestD = max;
+  for (const it of items) {
+    const sp = screenOf(posOf(it)); if (!sp) continue;
     const d = Math.hypot(sp[0] - x, sp[1] - y);
-    if (d < bestD) { bestD = d; best = s; }
+    if (d < bestD) { bestD = d; best = it; }
   }
   return best;
 }
+const pickStar = (x, y) => nearest(stars.filter(s => s.visible), s => s.pos, x, y);
+const pickBody = (x, y) => nearest(solar.bodies, b => b.sprite.position, x, y);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pickPlanet(x, y) {
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   return ray.intersectObjects(system.planets.map(q => q.mesh))[0]?.object.userData.q ?? null;
 }
+const earthPos = () => solar.bodies[2].sprite.position;
 canvas.addEventListener("pointermove", e => {
   if (tween || e.buttons) { tip.hidden = true; return; }
   let html = null;
   if (level === "system") {
     const q = pickPlanet(e.clientX, e.clientY);
     if (q) html = `<b>${D.kepoi_name[q.i]}</b> <span>${STATUS[q.d][0]}${q.p != null ? ` · resembles known planets: ${pct(q.p)}` : ""}</span><br><span>Orbit ${q.P.toFixed(2)} days · ${q.R.toFixed(2)}× Earth</span>`;
-    hovered = null;
+  } else if (level === "solar") {
+    const b = pickBody(e.clientX, e.clientY);
+    if (b) {
+      const r = b.sprite.position.length(), fromEarth = b.sprite.position.distanceTo(earthPos());
+      html = `<b>${b.name}</b> <span>· ${r.toFixed(2)} AU from the Sun</span><br><span>Sunlight takes ${lightTime(r)}${b.name === "Earth" ? "" : ` · ${fromEarth.toFixed(2)} AU from Earth`} · click to follow</span>`;
+    }
   } else {
-    hovered = pickStar(e.clientX, e.clientY);
-    if (hovered) {
-      const b = bestVisible(hovered);
-      html = `<b>KIC ${hovered.kepid}</b> <span>· ${hovered.rows.length} object${hovered.rows.length > 1 ? "s" : ""} · ${STATUS[b.d][0].toLowerCase()}${b.d === "K" ? ` ${pct(b.p)}` : ""}</span><br><span>≈ ${fmtLy(hovered.ly)} light-years from Earth · click to visit</span>`;
+    const s = pickStar(e.clientX, e.clientY);
+    if (s) {
+      const b = bestVisible(s);
+      html = `<b>KIC ${s.kepid}</b> <span>· ${s.rows.length} object${s.rows.length > 1 ? "s" : ""} · ${STATUS[b.d][0].toLowerCase()}${b.d === "K" ? ` ${pct(b.p)}` : ""}</span><br><span>≈ ${fmtLy(s.ly)} light-years from Earth · click to visit</span>`;
     }
   }
   canvas.classList.toggle("pointing", !!html);
@@ -422,9 +468,17 @@ canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
 canvas.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener("click", e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5 || tween) return;
+  tip.hidden = true;
+  if (level === "solar") {
+    const b = pickBody(e.clientX, e.clientY);
+    if (!b) return;
+    const p = b.sprite.position, d = Math.max(0.6, p.length() * 0.18);
+    focusBody = null;
+    flyTo(p.clone().add(new THREE.Vector3(0, d * 0.5, d)), p.clone(), 1400, () => { focusBody = b; lastFocusPos.copy(b.sprite.position); });
+    return;
+  }
   const s = level !== "system" && pickStar(e.clientX, e.clientY);
   if (!s) return;
-  tip.hidden = true;
   if (level === "galaxy") goField(); else openSystem(s.kepid);
 });
 
@@ -438,17 +492,44 @@ findEl.onsubmit = e => {
   findEl.toggleAttribute("data-error", !id);
   findMsg.textContent = id ? "" : `Nothing matches “${q}”. Try a KOI number like K00351 or a star number like 11442793.`;
   if (!id) return;
-  leaveSystem();
-  if (level === "galaxy") { level = "field"; const p = PRESET.field(); setLimits(p.min, p.max); flyTo(p.pos, p.target, 0); }
+  if (charts.open) closeCharts();
+  if (level === "galaxy" || level === "solar") placeField();
   openSystem(id);
 };
 
 // ---------- labels, resize, loop ----------
-const labels = [
-  [$("lblSun"), sunPos, () => level !== "system"],
-  [$("lblGC"), V([0, 5200, 0]), () => level === "galaxy"],  // above the bright core so it stays readable
-  [$("lblField"), sunPos.clone().addScaledVector(fieldDir, 9000), () => level === "galaxy"],
+const galaxyLabels = [
+  { el: $("lblSun"), pos: () => sunPos, when: () => level === "galaxy" || level === "field" },
+  { el: $("lblGC"), pos: () => GC_LABEL, when: () => level === "galaxy" },
+  { el: $("lblField"), pos: () => FIELD_LABEL, when: () => level === "galaxy" },
 ];
+const GC_LABEL = V([0, 5200, 0]);  // above the bright core so it stays readable
+const FIELD_LABEL = sunPos.clone().addScaledVector(fieldDir, 9000);
+const kv = new THREE.Vector3();
+function placeLabels() {
+  for (const l of galaxyLabels) {
+    const sp = l.when() && screenOf(l.pos());
+    l.el.hidden = !sp;
+    if (sp) { l.el.style.left = sp[0] + "px"; l.el.style.top = sp[1] + "px"; }
+  }
+  const inSolar = level === "solar" && !tween;
+  const sunSp = inSolar && screenOf(new THREE.Vector3());
+  const big = Math.min(innerWidth, innerHeight) * 0.6;
+  for (const l of solar.labels) {
+    let sp = null;
+    if (inSolar && sunSp) {
+      const p = l.kepler ? kv.copy(solar.keplerDir).multiplyScalar(camera.position.length() * 0.5) : l.pos();
+      sp = screenOf(p);
+      if (sp && !l.sun && !l.kepler) {
+        const r = Math.hypot(sp[0] - sunSp[0], sp[1] - sunSp[1]);
+        if (l.body ? r < 24 : r < (l.minPx ?? 0) || r > big * 2.2) sp = null;   // too crowded near the Sun, or far off
+      }
+      if (sp && (sp[0] < -50 || sp[0] > innerWidth + 50 || sp[1] < -20 || sp[1] > innerHeight + 20)) sp = null;
+    }
+    l.el.hidden = !sp;
+    if (sp) { l.el.style.left = sp[0] + "px"; l.el.style.top = sp[1] + "px"; }
+  }
+}
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
@@ -456,29 +537,35 @@ function resize() {
   if (innerWidth <= 860) camera.setViewOffset(innerWidth, innerHeight, 0, Math.round(innerHeight * 0.24), innerWidth, innerHeight);
   else camera.setViewOffset(innerWidth, innerHeight, 202, 0, innerWidth, innerHeight);
   camera.updateProjectionMatrix();
-  const scale = innerHeight * renderer.getPixelRatio() / 2 / Math.tan(camera.fov * Math.PI / 360);
-  for (const m of pointMaterials) m.uniforms.uScale.value = scale;
+  setPointScale(innerHeight * renderer.getPixelRatio() / 2 / Math.tan(camera.fov * Math.PI / 360));
 }
 addEventListener("resize", resize);
 resize();
 
+let lastT = performance.now(), lastDateText = 0;
 function frame(t) {
   requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
   if (tween) {
-    const k = Math.min(1, (t - tween.start) / tween.ms), e = ease(Math.max(0, k));
+    const k = Math.min(1, Math.max(0, t - tween.start) / tween.ms), e = ease(k);
     camera.position.lerpVectors(tween.p0, tween.p1, e);
     controls.target.lerpVectors(tween.t0, tween.t1, e);
     if (k >= 1) { const done = tween.done; tween = null; controls.enabled = true; done?.(); }
   }
+  if (scene === solar.scene) {
+    simJD += rate * dt;
+    solar.setDate(simJD);
+    if (focusBody && !tween) {  // follow the planet as it moves
+      const p = focusBody.sprite.position;
+      camera.position.add(kv.subVectors(p, lastFocusPos)); controls.target.copy(p); lastFocusPos.copy(p);
+    }
+    if (level === "solar" && t - lastDateText > 250) { $("pSub").textContent = fmtDate(simJD); lastDateText = t; }
+  }
   controls.update();
   const dist = camera.position.distanceTo(controls.target);
-  camera.near = Math.max(0.05, dist / 2000); camera.far = Math.max(2000, dist * 40 + 500000); camera.updateProjectionMatrix();
+  camera.near = Math.max(1e-4, dist / 2000); camera.far = Math.max(2000, dist * 40 + 500000); camera.updateProjectionMatrix();
   if (system && scene === systemScene) placePlanets(t);
-  for (const [el, p, when] of labels) {
-    const sp = when() && screenOf(p);
-    el.hidden = !sp;
-    if (sp) { el.style.left = sp[0] + "px"; el.style.top = sp[1] + "px"; }
-  }
+  placeLabels();
   renderer.render(scene, camera);
 }
 
@@ -487,9 +574,12 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
   D = d;
   for (const k of "CKF") counts[k] = D.koi_disposition.filter(x => x === k).length;
   buildStars();
+  charts = createCharts({ D, STATUS, filters, onPick: id => { closeCharts(); openSystem(id); }, selectedRows: () => level === "system" ? system.star.rows : [] });
   const m = location.hash.match(/kic=(\d+)/);
-  if (m && starByKepid.has(+m[1])) { level = "field"; const p = PRESET.field(); setLimits(p.min, p.max); flyTo(p.pos, p.target, 0); openSystem(+m[1], { fly: false }); }
+  if (m && starByKepid.has(+m[1])) openSystem(+m[1], { fly: false });
+  else if (location.hash === "#solar") goSolar(0);
+  else if (location.hash === "#charts") { openCharts(); }
   else goGalaxy(0);
   $("loading").classList.add("done");
   requestAnimationFrame(frame);
-}).catch(() => { $("loadMsg").textContent = "Could not load data.json. Reload the page to try again."; });
+}).catch(err => { console.error(err); $("loadMsg").textContent = "Could not load the map data. Reload the page to try again."; });
