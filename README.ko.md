@@ -10,9 +10,17 @@
 NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오탐으로 분류하고, 아직 확인되지 않은 후보에 확률을 매깁니다.
 "정확도 94.8%, AUC 0.984, 90% 이상 후보 349개"라는 소셜미디어 게시물을 검증하면서 시작했습니다. 그 숫자 중 얼마만큼이 **데이터 누수 없이** 나오는지 확인합니다.
 
-**[라이브 탐색기](https://do-gongil.github.io/kepler-exoplanet-classification/)**: 모든 KOI를 궤도 주기·반지름, 하늘 위치, 지구로부터의 거리(3D)로 볼 수 있습니다. 점을 클릭하거나 KOI 번호로 검색하면 그 별의 행성계가 열립니다.
+**[라이브 우주 지도](https://do-gongil.github.io/kepler-exoplanet-classification/)**: 우리 은하에서 출발해 Kepler가 바라본 하늘 조각으로 날아가, 9,201개 천체 중 어느 것이든 찾아갈 수 있습니다. 같은 데이터를 그래프로 보려면 [차트 보기](https://do-gongil.github.io/kepler-exoplanet-classification/explorer.html)를 여세요.
 
 ## Demo
+
+**우주 지도** (`docs/index.html`): 우리 은하(설명용 입자 모델)와 중심에서 26,700광년 떨어진 태양. 보라색 원뿔이 Kepler의 시선 방향이고, 그 안의 별들은 실제 방향과 추정 거리에 놓여 있습니다. 별을 클릭하거나 검색하면 그 행성계로 날아갑니다.
+
+![우주 지도](docs/screenshots/space.png)
+
+![우주 지도 속 행성계](docs/screenshots/space-system.jpg)
+
+**차트 보기** (`docs/explorer.html`)는 같은 천체를 그래프로 보여줍니다.
 
 **탐색기**: KOI 9,201개를 궤도 주기 × 행성 반지름으로 표시합니다. 후보는 모델 확률에 따라 색이 달라지고, 범례가 곧 필터입니다.
 
@@ -29,6 +37,24 @@ NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오�
 **지구 기준 3D**: 각 별을 방향과 지구로부터의 거리로 배치했습니다. Kepler는 은하의 좁은 원뿔 하나만 계속 바라봤고, 별 대부분은 약 5,000광년 안에 있습니다. 선은 열린 행성계를 가리킵니다(여기서는 Kepler-90, 약 2,640 ± 390광년).
 
 ![지구 기준 3D](docs/screenshots/3d.jpg)
+
+## What the three labels mean
+
+Kepler는 별 약 15만 개의 밝기를 재면서, 행성이 별 앞을 지나갈 때(통과) 생기는 작고 규칙적인 밝기 감소를 찾았습니다. 자동 검사를 통과한 신호에는 `K00351.01` 같은 **KOI(Kepler 관심 천체)** 번호가 붙습니다. 별빛이 줄어드는 이유는 행성 말고도 많으므로 KOI는 아직 행성일 *수도 있는* 신호이고, 아카이브는 이를 세 가지로 분류합니다.
+
+| 분류 | 의미 | 테이블 전체 / 탐색기 표시 |
+|---|---|---:|
+| **Confirmed (확인된 행성)** | 행성으로 검증 완료 | 2,748 / 2,746 |
+| **Candidate (후보)** | 행성처럼 보이지만 아직 확정 못 함 | 1,977 / 1,873 |
+| **False positive (오탐)** | 행성이 아니라고 판정됨 | 4,839 / 4,582 |
+
+탐색기는 궤도 주기나 반지름 값이 없는 천체를 빼서 숫자가 조금 적습니다.
+
+- **확인된 행성**은 별도 증거가 있습니다. 지상에서 잰 별의 흔들림(질량도 알 수 있음), 같은 별의 다른 행성 때문에 생기는 통과 시각 변화(TTV), 또는 행성이 아닌 다른 원인일 확률이 매우 낮다는 통계적 검증입니다. 후보가 여러 개인 별이 이런 방식으로 많이 확정되었기 때문에, 이 데이터에서 다중 후보 별의 KOI는 82%가 확인된 행성입니다.
+- **후보**는 통과 신호처럼 생겼고 뚜렷한 반대 증거도 없지만, 확정에 필요한 후속 관측이 아직 안 된 상태입니다. 대부분 별이 어둡거나 행성이 작은 경우이며, 나중에 어느 쪽으로든 판정될 수 있습니다.
+- **오탐**은 행성이 아닌 다른 이유로 별빛이 줄어든 경우입니다. 테이블의 네 가지 플래그가 흔한 원인을 나타냅니다: 통과 모양이 아닌 신호(별 자체 변동이나 장비 잡음, `koi_fpflag_nt`), 두 별이 서로를 가리는 식쌍성(`koi_fpflag_ss`), 옆 별에서 일어난 어두워짐(`koi_fpflag_co`), 다른 별의 신호가 번져 들어온 오염(`koi_fpflag_ec`).
+
+**이 프로젝트에서의 쓰임.** 모델은 답이 정해진 확인된 행성과 오탐만으로 학습하고, 후보마다 확인된 행성과 얼마나 비슷한지를 0~100%로 매깁니다. 이 값이 탐색기에서 후보의 색(보라 → 분홍)을 정합니다. 판정이 아니라 추정입니다. 네 가지 플래그와 `koi_score`, `koi_pdisposition`은 판정 과정에서 나온 값이라 모델 입력에서 뺐습니다. 다시 넣으면 정확도가 0.999까지 부풀려집니다(아래 참고).
 
 ## Results
 
@@ -59,7 +85,7 @@ flowchart LR
     F --> R["kepler_retune_expanded.py<br/>재튜닝 · 전체 행으로 재학습"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
     R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
     TAP -->|"적경·적위 + DR25 거리"| POS["kepler_positions.csv"]
-    RJ --> S["make_site_data.py"] --> SITE["docs/data.json → docs/index.html<br/>GitHub Pages"]
+    RJ --> S["make_site_data.py"] --> SITE["docs/data.json<br/>→ index.html (우주 지도) · explorer.html (차트)"]
     POS --> S
 ```
 
@@ -101,14 +127,18 @@ kepler-exoplanet-classification/
 ├── kepler_retune_expanded.py        실험 5 · COLS44와 engineer()가 여기 있음
 ├── kepler_group_split.py            실험 6
 ├── make_site_data.py                탐색기용 docs/data.json 생성 · 하늘 좌표·거리 다운로드
-├── check_site.js                    탐색기 검색 파서 자체 점검
+├── check_site.js                    공용 검색 파서(docs/find.js) 자체 점검
+├── check_geo.mjs                    하늘 좌표 → 은하 좌표 계산(docs/geo.js) 자체 점검
 ├── *.json, candidates_scored*.csv   커밋된 결과 요약
 ├── requirements.txt
 └── docs/                            GitHub Pages 루트
-    ├── index.html                   탐색기 (정적 파일 하나, Plotly는 CDN)
+    ├── index.html, space.js         3D 우주 지도 (three.js는 CDN)
+    ├── geo.js                       적도 좌표 → 은하 좌표, 태양 위치
+    ├── find.js                      두 페이지가 함께 쓰는 검색 파서
+    ├── explorer.html                차트 보기 (Plotly는 CDN)
     ├── data.json                    KOI 9,201개의 주기·반지름·모델 확률·하늘 좌표·거리
     ├── fonts/geist-latin.woff2      자체 호스팅 Geist 폰트
-    └── screenshots/                 README 스크린샷 (4)
+    └── screenshots/                 README 스크린샷 (6)
 ```
 
 ## Running
@@ -132,7 +162,7 @@ python kepler_group_split.py
 ```bash
 python make_site_data.py                # docs/data.json 생성
 cd docs && python -m http.server        # http://localhost:8000
-node check_site.js                      # 검색 파서 자체 점검
+node check_site.js && node check_geo.mjs # 자체 점검
 ```
 
 ## Caveats
@@ -142,6 +172,7 @@ node check_site.js                      # 검색 파서 자체 점검
 - 테스트 분할을 여러 실험에서 확인했기 때문에 테스트 수치는 완전히 독립적인 평가가 아닙니다. 교차검증 수치를 우선하세요.
 - 마지막 단계 이전의 후보 개수는 학습 분할로 학습한 모델 기준이고, 최종 417개는 학습용 데이터 전체로 다시 학습한 모델 기준입니다.
 - 기본 특징에 들어 있는 `koi_time0bk`(통과 시각 기준점)는 물리량보다 관측 시기를 일부 반영할 수 있습니다.
+- 우주 지도의 은하는 발표된 막대·나선팔 모양을 바탕으로 한 설명용 모델이며(태양은 중심에서 26,700광년), 데이터로 배치한 것은 Kepler 별뿐입니다.
 - 탐색기의 거리는 Gaia 시차가 아니라 Kepler DR25 항성 테이블의 등시선 적합값(Mathur et al. 2017)이며, 오차 중앙값이 약 ±22%입니다. 적합 거리가 0이거나 10,000 pc를 넘는 별 30개는 거리 미상으로 처리했고, 3D 보기에서는 16,000광년보다 먼 별(1% 미만)을 뺐습니다.
 
 ## Data source
@@ -150,7 +181,7 @@ NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26
 
 ## Stack
 
-`Python` `pandas` `scikit-learn` `Plotly.js` `GitHub Pages`
+`Python` `pandas` `scikit-learn` `three.js` `Plotly.js` `GitHub Pages`
 
 ## License
 

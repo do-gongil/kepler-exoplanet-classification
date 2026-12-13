@@ -20,6 +20,8 @@ colors:
   cand-high: "#ff8fd8"
   candidate-solid: "#c084fc"
   error: "#ffbe76"
+  hud-glass: "rgba(11, 6, 36, 0.72)"
+  tip-ink: "#140b33"
 typography:
   display:
     fontFamily: "Geist, system-ui, sans-serif"
@@ -27,6 +29,12 @@ typography:
     fontWeight: 500
     lineHeight: 1.1
     letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: 1.55
+    letterSpacing: "-0.02em"
   title:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "16px"
@@ -58,6 +66,11 @@ typography:
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.55
+  scene-label:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    letterSpacing: "0.02em"
 rounded:
   window: "16px"
   inset: "12px"
@@ -113,6 +126,46 @@ components:
     padding: "6px 8px"
   link:
     textColor: "{colors.violet-soft}"
+  hud-panel:
+    backgroundColor: "{colors.hud-glass}"
+    rounded: "{rounded.window}"
+  info-panel:
+    backgroundColor: "{colors.hud-glass}"
+    rounded: "{rounded.window}"
+    width: "380px"
+  crumb:
+    textColor: "{colors.text-2}"
+    typography: "{typography.label}"
+    rounded: "{rounded.field}"
+    padding: "5px 10px"
+  crumb-current:
+    backgroundColor: "{colors.violet}"
+    textColor: "#ffffff"
+  button-primary:
+    backgroundColor: "{colors.violet}"
+    textColor: "#ffffff"
+    typography: "{typography.control}"
+    rounded: "{rounded.row}"
+    padding: "9px 16px"
+  button-ghost:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.row}"
+    padding: "8px 14px"
+  find-field-dock:
+    backgroundColor: "{colors.hud-glass}"
+    textColor: "{colors.text}"
+    typography: "{typography.control}"
+    rounded: "{rounded.inset}"
+    padding: "10px 12px 10px 36px"
+    width: "320px"
+  hover-tip:
+    backgroundColor: "{colors.tip-ink}"
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.row}"
+    padding: "8px 10px"
   view-switch:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.row}"
@@ -140,14 +193,17 @@ components:
 
 **Creative North Star: "The Night-Sky Instrument"**
 
-This is the user-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand: the getdesign.md Reflect DESIGN.md is paywalled, so every value here was derived from the shipped `docs/index.html`, not copied from Reflect's spec. Geist (self-hosted, variable 100–900) substitutes for Reflect's proprietary AeonikPro. The world is a deep ink-violet sky with a single soft violet aurora at the top, lavender text, and hairline-framed app windows that hold the data without competing with it.
+This is the user-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand: the getdesign.md Reflect DESIGN.md is paywalled, so every value here was derived from the shipped pages, not copied from Reflect's spec. Two surfaces share the world: the chart explorer (`docs/explorer.html`) and the full-screen three.js space map (`docs/index.html` with `docs/space.js`). Geist (self-hosted, variable 100–900) substitutes for Reflect's proprietary AeonikPro. The world is a deep ink-violet sky with a single soft violet aurora at the top, lavender text, and hairline-framed app windows that hold the data without competing with it.
 
 The data is the light source. Points on the scatter are the brightest things on the page; chrome is near-invisible (2% white fills, 7% white hairlines). Violet is the one interactive colour, and its glow is internal: inset shadows on pills and switches, a halo around the eclipse orb, never a coloured slab. Density is moderate and instrument-like: a wide framed plot, a narrow right rail of controls, tabular numerals everywhere.
 
 Motion is calm and single-eased (`cubic-bezier(0.16, 1, 0.3, 1)`): toggles slide, rows tint, and the signature moment is the eclipse orb igniting into a temperature-tinted star while orbits expand out of it. Reduced motion shows the static system.
 
+On the space map the sky itself is the page: glass HUD panels float over a full-bleed scene, and the same data colours light the Kepler stars, so a confirmed planet looks the same in a chart, a table and the galaxy.
+
 **Key Characteristics:**
 - Dark-only (`color-scheme: dark`) ink-violet ground with one radial aurora.
+- On the space map, blurred glass HUD panels float over a full-bleed scene.
 - Hairline-framed, near-transparent app windows with a soft drop and a 4% inset top highlight.
 - One violet accent for interaction; a violet-to-magenta ramp reserved for model-estimated candidates.
 - Geist 500 for headings, Geist 400 for everything else, tabular numerals throughout.
@@ -177,7 +233,9 @@ A monochrome ink-violet world lit by lavender text and one violet accent, with a
 - **Lavender** (`text`): primary text, plot font, table values.
 - **Lavender 64%** (`text-2`): secondary text, counts, axis ticks, captions, pill text.
 - **Hairline** (`line`) and **Hairline Strong** (`line-strong`): window borders and row dividers; the strong variant only under table headers and on plot axis lines.
-- **Glass** (`panel`): window fill. Never more opaque than this; the aurora shows through.
+- **Glass** (`panel`): chart-explorer window fill. Never more opaque than this; the aurora shows through.
+- **HUD Glass** (`hud-glass`): space-map panel and dock fill, always paired with a 14px backdrop blur so moving stars behind it soften rather than compete with text.
+- **Tip Ink** (`tip-ink`): hover tips on both surfaces (Plotly hover labels and the space-map tip), always with a 1px `violet` border.
 
 ### Named Rules
 **The One Accent Rule.** Violet means "on" or "interactive". It never encodes data and never fills a panel.
@@ -193,12 +251,16 @@ A monochrome ink-violet world lit by lavender text and one violet accent, with a
 
 ### Hierarchy
 - **Display** (500, 54px, 1.1, -0.03em; 34px under 980px): the page title only. Balanced wrapping.
+- **Headline** (500, 22px, -0.02em; 18px under 860px): the space-map info panel title.
 - **Title** (500, 16px; 15px in window bars under 980px): window bar headings and the open system's name.
 - **Body Large** (400, 16px, 1.55): the lede under the title, capped at 66ch with `text-wrap: pretty`, in `text-2`.
 - **Body** (400, 15px, 1.55, `tnum`): base text.
 - **Control** (400, 14px): layer toggle rows.
 - **Label** (400, 13px): pills, counts, slider label, notes, table cells, system meta, footer, Plotly axis titles and hover labels.
-- **Caption** (400, 12px): slider end labels and Plotly tick labels.
+- **Caption** (400, 12px): slider end labels and Plotly tick labels. The space map's notes and hint line sit at 12.5px.
+- **Scene Label** (400, 12px, +0.02em): names projected onto the 3D scene, with an 11px `text-2` subline, centred above the point, and `text-shadow: 0 1px 8px rgba(3,0,20,0.9)` so they read over any star field. Fade over 0.3s.
+
+The space map's title is 34px (24px under 860px), the same display style at its compact size.
 
 ### Named Rules
 **The Two Weights Rule.** Only 400 and 500. Emphasis comes from colour (`text` vs `text-2`) and size, not bold.
@@ -213,21 +275,25 @@ The grid stretches its rows; the plot window is a flex column whose plot fills t
 
 Inside windows: a wrapping bar with 14px × 18px padding, centred items, a 10px × 12px gap and a hairline under it; body content inset 18px; toggle rows padded 10px inside an 8px well.
 
-Under 980px the grid collapses to `minmax(0, 1fr)`, gutters drop to 16px, window bars tighten to 12px × 14px, the title drops to 34px, the plot minimum to `max(360px, 62vh)`, the View switch and then the Find field each take their own full-width row under the bar title, confirmed marks shrink to 4px at 60% opacity so the dense core stays readable, plot dragging is disabled so touch scrolls the page, and opening a system scrolls its window into view.
+**Space map.** The scene canvas fills the viewport. HUD elements are fixed: title and breadcrumbs top-left (24px × 28px inset, 14px apart), the 380px info panel top-right (24px inset, scrolling body, max height `100vh − 48px`), and the dock bottom-left (find field and hint, 8px apart, max 420px). The camera's view is offset (`setViewOffset`) by half the panel width so the scene centres in the space the panel leaves free. Under 860px the panel becomes a bottom sheet (12px inset, max 46vh), the dock sits just above it at full width, the hint hides, and the scene centre shifts up by 24% of the height.
+
+Under 980px the explorer grid collapses to `minmax(0, 1fr)`, gutters drop to 16px, window bars tighten to 12px × 14px, the title drops to 34px, the plot minimum to `max(360px, 62vh)`, the View switch and then the Find field each take their own full-width row under the bar title, confirmed marks shrink to 4px at 60% opacity so the dense core stays readable, plot dragging is disabled so touch scrolls the page, and opening a system scrolls its window into view.
 
 ## Elevation & Depth
 
-Depth comes from translucency and light, not stacked surfaces. Windows are 2% white glass on the ink ground with one soft, deep drop shadow and a faint inset top highlight. Interactive elements glow from inside (inset violet). The only bright, outward glow is the eclipse orb and its planets on the canvas.
+Depth comes from translucency and light, not stacked surfaces. Windows are 2% white glass on the ink ground with one soft, deep drop shadow and a faint inset top highlight. Interactive elements glow from inside (inset violet). The only bright, outward glow is the eclipse orb and its planets on the canvas. On the space map, HUD panels use `hud-glass` with a 14px backdrop blur and a slightly deeper window float (0.7 black); the primary button lifts on a neutral black drop, never a coloured one.
 
 ### Shadow Vocabulary
 - **Window float** (`box-shadow: 0 24px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04)`): every framed window.
 - **Pill inner glow** (`box-shadow: inset 0 -7px 11px rgba(164,143,255,0.12)`): status pills.
 - **Switch-on inner glow** (`box-shadow: inset 0 -4px 8px rgba(164,143,255,0.35)`): toggle track when on.
 - **Thumb halo** (`box-shadow: 0 0 0 4px rgba(124,92,255,0.35), 0 2px 6px rgba(0,0,0,0.5)`): range slider thumb.
+- **HUD float** (`box-shadow: 0 24px 60px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04)` + `backdrop-filter: blur(14px)`): space-map glass panels.
+- **Primary lift** (`box-shadow: inset 0 -6px 12px rgba(164,143,255,0.35), 0 8px 20px -8px rgba(0,0,0,0.6)`; hover `inset … 0.45, 0 10px 24px -8px rgba(0,0,0,0.7)`): primary button.
 - **Aurora** (`radial-gradient(60rem 26rem at 30% -8rem, rgba(124,92,255,0.22), transparent 70%)`): page background, once, at the top.
 
 ### Named Rules
-**The Light Comes From Inside Rule.** Violet glows are inset or emitted by data; no element gets an outer coloured shadow except the orb and planets on the orbit canvas.
+**The Light Comes From Inside Rule.** Violet glows are inset or emitted by data; no element gets an outer coloured shadow except the orb and planets on the orbit canvas and the lit bodies of the 3D scene. Buttons that lift use neutral black drops.
 
 ## Shapes
 
@@ -242,6 +308,26 @@ Hairline glass frame for every content region.
 - **Shadow Strategy:** Window float (see Elevation).
 - **Border:** 1px `line`.
 - **Bar:** title left (its text names the current view), then the View switch, with the Find field and pill pushed right; items centred, wrapping with a 10px × 12px gap, 14px × 18px padding, hairline divider below. Bar messages (for example the Find error) take their own full-width row.
+
+### HUD Glass Panel (space map)
+- **Corner Style:** 16px, same as windows.
+- **Background:** `hud-glass` with a 14px backdrop blur.
+- **Border / Shadow:** 1px `line` hairline; HUD float.
+- **Info panel:** 380px, head padded 20px × 20px × 4px with a 22px headline and 13px `text-2` subline; scrolling body padded 12px × 20px × 20px, 14px `text-2` paragraphs with 500-weight `text` emphasis, a two-column facts list (13px, `text-2` terms, right-aligned values). Hosts the same layer toggles, probability slider and system table as the explorer.
+
+### Breadcrumbs (space map)
+Milky Way › Kepler field › KIC …, in a glass bar with 4px padding and 12px radius.
+- **Steps:** 13px `text-2`, 8px radius, 5px × 10px padding; hover brightens to `text` on 5% white.
+- **Current** (`aria-current="step"`): white on `violet` with the switch-on inner glow, the same on-state as switches and view segments.
+- **Unavailable:** 35% opacity. Separators are 12px `text-2` at 50%.
+
+### Buttons
+- **Shape:** 10px radius.
+- **Primary:** white 14px/500 on `violet`, 9px × 16px padding, Primary lift shadow; hover rises 1px and deepens the glow and drop over 0.2s ease-out.
+- **Ghost:** `text` 13px on 2% white, 1px `line-strong` hairline, 8px × 14px padding; hover turns the border soft violet (50%).
+
+### Hover Tip
+13px on `tip-ink` with a 1px `violet` border, 10px radius, 8px × 10px padding, offset 14px right of the pointer; name in 500, details in `text-2`.
 
 ### Pill
 Quiet status readout (for example "9,201 shown").
@@ -260,6 +346,7 @@ Search in the plot's title bar (`role="search"`) for a KOI or star number.
 - **Focus:** no outline; the border turns `violet-soft` with a 3px `rgba(124,92,255,0.25)` ring. Border and ring ease over 0.2s.
 - **Error:** the border turns `error` amber, and a 13px `error` message (`role="status"`) appears on its own full-width row under the bar.
 - **Narrow:** under 980px the field spans the full width on its own row beneath the title.
+- **Dock variant (space map):** 320px, 14px text, `hud-glass` fill with 14px blur, 12px radius, padding 10px 12px 10px 36px, 15px icon inset 12px; full width under 860px. Same focus and error treatment. A 12.5px `text-2` hint line sits under it.
 
 ### Layer Toggle Row (legend-as-filter)
 A full-width button per data layer: swatch, name, count, switch.
@@ -294,6 +381,13 @@ Under the system meta, in `text` rather than `text-2`: approximate distance in l
 ### Data Table
 Sits in a 186px-tall scroll area; when rows overflow, the bottom fades through a mask (`linear-gradient(#000 82%, rgba(0,0,0,0.25))`) that clears once scrolled to the end. Columns are Object, Orbit (days), Radius, and Model guess (only when the system holds a candidate). There is no status column: each object name leads with a 7px dot in its status colour, and the status word sits in a visually hidden span and the cell title, so the dot is never the only carrier. 13px, 7px × 8px cells (6px × 8px headers), cells never wrap, hairline row dividers, `text-2` column headers on a sticky `ink-raised` header with a strong hairline; every column after the first is right-aligned.
 
+### Space Map Scene (signature)
+- **Galaxy:** additive particles from a warm core (`#ffd9b0`) through lavender arms (`confirmed`) to violet dust (`violet`), with rare pink HII knots (`cand-high`, a nod to the ramp's bright end, not data).
+- **Kepler stars:** each star coloured by its best visible object (confirmed > highest-probability candidate > false positive), in the same data colours as the charts.
+- **Kepler field:** a `violet` cone at 6% opacity, additive.
+- **Star system:** a temperature-tinted star with an additive glow sprite, Lambert-lit planets in their data colours (faint self-glow, near none for false positives), 10% white orbit rings, under a dim violet ambient light.
+- **Motion:** camera flights 1.8s and the dive into a system 1.5s, both ease-in-out cubic; a 0.5s canvas fade (ease-out) on scene change; loading screen fades over 0.6s. Reduced motion jumps straight to the destination.
+
 ### Links
 `violet-soft`, underline offset 3px at 40% opacity, full opacity on hover.
 
@@ -306,6 +400,8 @@ Sits in a 186px-tall scroll area; when rows overflow, the bottom fades through a
 - **Do** make the legend the filter: toggle rows with counts, not a chart legend.
 - **Do** set every number in tabular Geist and right-align numeric table columns.
 - **Do** pair every status dot with the status word (visually hidden text or title) so colour is never the only signal.
+- **Do** float space-map HUD on `hud-glass` with a 14px backdrop blur, and offset the camera so the scene centres in the space the panel leaves free.
+- **Do** use the violet on-state (violet fill, white text, inset glow) for every "current" or "on" control: switches, view segments, current breadcrumb.
 - **Do** draw confirmed marks last, above candidates and false positives.
 - **Do** ease every transition with `cubic-bezier(0.16, 1, 0.3, 1)` and honour `prefers-reduced-motion`.
 

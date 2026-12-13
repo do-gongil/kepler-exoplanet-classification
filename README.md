@@ -10,9 +10,17 @@ English · [한국어](README.ko.md)
 Classifies Kepler Objects of Interest (KOI) from the NASA Exoplanet Archive as confirmed planets or false positives, then scores the unconfirmed candidates.
 It started as a check of a social-media post claiming 94.8% accuracy, AUC 0.984 and 349 candidates above 90% — how much of that is reachable **without data leakage**?
 
-**[Live explorer](https://do-gongil.github.io/kepler-exoplanet-classification/)**: every KOI plotted by orbital period and radius, on the sky, and in 3D by distance from Earth; click a dot or search a KOI to open its star system.
+**[Live space map](https://do-gongil.github.io/kepler-exoplanet-classification/)**: fly from the Milky Way into the slice of sky Kepler watched and visit any of its 9,201 objects. The [charts view](https://do-gongil.github.io/kepler-exoplanet-classification/explorer.html) shows the same data as plots.
 
 ## Demo
+
+**Space map** (`docs/index.html`): the Milky Way (an illustrative particle model) with the Sun 26,700 light-years from the centre. The violet cone is Kepler's line of sight; its stars are placed at their real direction and estimated distance. Click a star, or search, to fly into its system.
+
+![Space map](docs/screenshots/space.png)
+
+![A star system in the space map](docs/screenshots/space-system.jpg)
+
+The **charts view** (`docs/explorer.html`) plots the same objects:
 
 **Explorer**: 9,201 KOIs by orbital period × planet radius. Candidates are coloured by the model's probability; the legend doubles as the filter.
 
@@ -29,6 +37,24 @@ It started as a check of a social-media post claiming 94.8% accuracy, AUC 0.984 
 **3D from Earth**: each star placed by its direction and its distance from Earth. Kepler stared down one narrow cone of the Galaxy; most of its stars sit within about 5,000 light-years. The line points at the open system (here Kepler-90, about 2,640 ± 390 light-years).
 
 ![3D from Earth](docs/screenshots/3d.jpg)
+
+## What the three labels mean
+
+Kepler measured the brightness of about 150,000 stars and looked for small, regular dips: the shadow of a planet crossing its star (a transit). A dip that survives automatic checks becomes a **Kepler Object of Interest (KOI)**, such as `K00351.01`. Many things besides planets dim a star, so a KOI is only a *possible* planet. The archive then sorts each one into three labels:
+
+| Label | Meaning | In the table / shown in the explorer |
+|---|---|---:|
+| **Confirmed** | Verified as a planet | 2,748 / 2,746 |
+| **Candidate** | Looks like a planet, not yet settled | 1,977 / 1,873 |
+| **False positive** | Shown not to be a planet | 4,839 / 4,582 |
+
+The explorer leaves out objects with no orbital period or radius, so its counts are slightly lower.
+
+- **Confirmed** planets have independent evidence: the star's wobble measured from the ground (which also gives a mass), transit-timing variations caused by sibling planets, or statistical validation showing that non-planet explanations are very unlikely. Stars with several candidates were often validated this way, which is why KOIs on multi-candidate stars are 82% confirmed in this data.
+- **Candidates** look like transits and have no clear evidence against them, but have not had the follow-up needed to settle them. Most orbit faint stars or are small. Each one may still turn out either way.
+- **False positives** dim their star for some other reason. The table's four flags name the usual causes: a dip that is not transit-shaped (stellar variability or instrument noise, `koi_fpflag_nt`), two stars eclipsing each other (`koi_fpflag_ss`), the dimming coming from a neighbouring star (`koi_fpflag_co`), and light leaking in from another star's signal (`koi_fpflag_ec`).
+
+**How this project uses them.** The model trains only on Confirmed vs. False positive, where the answer is known, then gives each Candidate a 0–100% score for how closely it resembles confirmed planets. That score sets the candidate colour (violet → pink) in the explorer. It is an estimate, not a verdict. The four flags, `koi_score` and `koi_pdisposition` come out of the labelling process itself, so they are kept out of the model; adding them back inflates accuracy to 0.999 (see below).
 
 ## Results
 
@@ -59,7 +85,7 @@ flowchart LR
     F --> R["kepler_retune_expanded.py<br/>retune · refit on all rows"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
     R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
     TAP -->|"ra · dec + DR25 distance"| POS["kepler_positions.csv"]
-    RJ --> S["make_site_data.py"] --> SITE["docs/data.json → docs/index.html<br/>GitHub Pages"]
+    RJ --> S["make_site_data.py"] --> SITE["docs/data.json<br/>→ index.html (space map) · explorer.html (charts)"]
     POS --> S
 ```
 
@@ -101,14 +127,18 @@ kepler-exoplanet-classification/
 ├── kepler_retune_expanded.py        experiment 5 · COLS44 and engineer() live here
 ├── kepler_group_split.py            experiment 6
 ├── make_site_data.py                builds docs/data.json · downloads sky positions and distances
-├── check_site.js                    self-check for the explorer's search parser
+├── check_site.js                    self-check for the shared search parser (docs/find.js)
+├── check_geo.mjs                    self-check for the sky → Galaxy coordinate maths (docs/geo.js)
 ├── *.json, candidates_scored*.csv   committed result summaries
 ├── requirements.txt
 └── docs/                            GitHub Pages root
-    ├── index.html                   the explorer (single static file, Plotly from CDN)
+    ├── index.html, space.js         the 3D space map (three.js from CDN)
+    ├── geo.js                       equatorial → Galactic coordinates, Sun position
+    ├── find.js                      search parser shared by both pages
+    ├── explorer.html                the charts view (Plotly from CDN)
     ├── data.json                    9,201 KOIs: period, radius, model probability, sky position, distance
     ├── fonts/geist-latin.woff2      self-hosted Geist
-    └── screenshots/                 README screenshots (4)
+    └── screenshots/                 README screenshots (6)
 ```
 
 ## Running
@@ -132,7 +162,7 @@ To rebuild and preview the explorer:
 ```bash
 python make_site_data.py                # writes docs/data.json
 cd docs && python -m http.server        # http://localhost:8000
-node check_site.js                      # search parser self-check
+node check_site.js && node check_geo.mjs # self-checks
 ```
 
 ## Caveats
@@ -142,6 +172,7 @@ node check_site.js                      # search parser self-check
 - The test split was looked at in several experiments, so the test numbers are not a pristine held-out evaluation; prefer the cross-validated figures.
 - Candidate counts before the last step came from training-split models; the final 417 came from a model refit on all labelled rows.
 - `koi_time0bk` (transit epoch) is among the base features and may partly encode observation timing rather than physics.
+- The Milky Way in the space map is an illustrative model (published bar and arm shapes, Sun at 26,700 ly); only the Kepler stars are placed from data.
 - Distances in the explorer come from the Kepler DR25 stellar table (isochrone fits, Mathur et al. 2017), not Gaia parallaxes; the median uncertainty is about ±22%. 30 stars with fitted distances of 0 or above 10,000 pc are treated as unknown, and the 3D view leaves out the under 1% of stars beyond 16,000 light-years.
 
 ## Data source
@@ -150,7 +181,7 @@ NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26
 
 ## Stack
 
-`Python` `pandas` `scikit-learn` `Plotly.js` `GitHub Pages`
+`Python` `pandas` `scikit-learn` `three.js` `Plotly.js` `GitHub Pages`
 
 ## License
 

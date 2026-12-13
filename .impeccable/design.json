@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T07:34:32.919709+00:00",
+  "generatedAt": "2026-12-13T07:59:05.529174+00:00",
   "title": "Design System: Kepler Planet Explorer",
   "extensions": {
     "colorMeta": {
@@ -17,6 +17,37 @@
           "oklch(65% 0.108 65)",
           "oklch(80% 0.072 65)",
           "oklch(95% 0.03 65)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "hud-glass": {
+        "role": "neutral",
+        "displayName": "HUD Glass",
+        "canonical": "rgba(11, 6, 36, 0.72)",
+        "tonalRamp": [
+          "oklch(15% 0.024 288)",
+          "oklch(25% 0.042 288)",
+          "oklch(35% 0.054 288)",
+          "oklch(45% 0.06 288)",
+          "oklch(55% 0.06 288)",
+          "oklch(65% 0.054 288)",
+          "oklch(80% 0.036 288)",
+          "oklch(95% 0.015 288)"
+        ]
+      },
+      "tip-ink": {
+        "role": "neutral",
+        "displayName": "Tip Ink",
+        "canonical": "oklch(18% 0.09 290)",
+        "tonalRamp": [
+          "oklch(15% 0.036 290)",
+          "oklch(25% 0.063 290)",
+          "oklch(35% 0.081 290)",
+          "oklch(45% 0.09 290)",
+          "oklch(55% 0.09 290)",
+          "oklch(65% 0.081 290)",
+          "oklch(80% 0.054 290)",
+          "oklch(95% 0.022 290)"
         ],
         "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
       },
@@ -293,6 +324,14 @@
         "displayName": "Display",
         "purpose": "Page title only; 34px under 980px; balanced wrap."
       },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Space-map info panel title; 18px under 860px."
+      },
+      "scene-label": {
+        "displayName": "Scene Label",
+        "purpose": "Labels projected onto the 3D scene; 11px text-2 subline; text-shadow 0 1px 8px rgba(3,0,20,0.9)."
+      },
       "title": {
         "displayName": "Title",
         "purpose": "Window bar headings and the open system's name."
@@ -340,6 +379,21 @@
         "purpose": "Range slider thumb."
       },
       {
+        "name": "hud-float",
+        "value": "0 24px 60px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04)",
+        "purpose": "Space-map glass panels, with backdrop-filter: blur(14px)."
+      },
+      {
+        "name": "primary-lift",
+        "value": "inset 0 -6px 12px rgba(164,143,255,0.35), 0 8px 20px -8px rgba(0,0,0,0.6)",
+        "purpose": "Primary button; neutral black drop, never coloured."
+      },
+      {
+        "name": "scene-label-shadow",
+        "value": "text-shadow: 0 1px 8px rgba(3,0,20,0.9)",
+        "purpose": "Legibility of projected scene labels."
+      },
+      {
         "name": "aurora",
         "value": "radial-gradient(60rem 26rem at 30% -8rem, rgba(124,92,255,0.22), transparent 70%)",
         "purpose": "Page background wash, once, at the top (a background, not a box-shadow)."
@@ -350,6 +404,21 @@
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "Every CSS transition (row hover 0.2s, switch 0.25s)."
+      },
+      {
+        "name": "camera-flight",
+        "value": "1800ms ease-in-out cubic",
+        "purpose": "Space-map flights between galaxy and Kepler field."
+      },
+      {
+        "name": "system-dive",
+        "value": "1500ms ease-in-out cubic",
+        "purpose": "Camera dive into a star system."
+      },
+      {
+        "name": "scene-fade",
+        "value": "500ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Canvas fade on scene change; loading screen fades 600ms. Reduced motion jumps."
       },
       {
         "name": "system-open",
@@ -363,6 +432,11 @@
     },
     "breakpoints": [
       {
+        "name": "space-compact",
+        "value": "860px",
+        "purpose": "Space map: info panel becomes a 46vh bottom sheet, dock full width above it, hint hidden, scene centre shifted up 24%."
+      },
+      {
         "name": "compact",
         "value": "980px",
         "purpose": "Single minmax(0,1fr) column, 16px gutters, 12x14px bars, View switch then Find field on full-width rows, 34px title, 62vh plot, confirmed marks 4px/0.6, plot drag off."
@@ -375,13 +449,26 @@
         "note": "Substitutes for Reflect's proprietary AeonikPro."
       }
     },
+    "scene": {
+      "galaxy": [
+        "#ffd9b0 warm core",
+        "#d9d2ff lavender arms",
+        "#7c5cff violet dust",
+        "#ff8fd8 rare HII"
+      ],
+      "blending": "additive",
+      "keplerStars": "best visible object per star, chart data colours",
+      "fieldCone": "#7c5cff at 6% additive",
+      "system": "temperature-tinted star + additive glow sprite, Lambert-lit planets in data colours, orbit rings white 10%, ambient #6b5bb0 at 0.35",
+      "viewOffset": "camera.setViewOffset shifts the scene centre into the space the info panel leaves free"
+    },
     "oneOffs": [
       {
         "value": "#8fd3ff",
         "purpose": "Earth marker in the 3D view only; not a system colour."
       }
     ],
-    "provenance": "User-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand because the getdesign.md Reflect DESIGN.md is paywalled. Values derived from the shipped docs/index.html."
+    "provenance": "User-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand because the getdesign.md Reflect DESIGN.md is paywalled. Values derived from the shipped docs/explorer.html (charts) and docs/index.html + docs/space.js (space map)."
   },
   "components": [
     {
@@ -425,6 +512,46 @@
       "css": ".ds-findwrap { font-family: Geist, system-ui, sans-serif; background: #030014; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; } .ds-find { position: relative; } .ds-find svg { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: rgba(239,237,253,0.64); pointer-events: none; } .ds-find input { width: 250px; font: inherit; font-size: 13px; color: #efedfd; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; padding: 6px 10px 6px 31px; transition: border-color 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-find input::placeholder { color: rgba(239,237,253,0.64); } .ds-find input:focus-visible { outline: none; border-color: #a48fff; box-shadow: 0 0 0 3px rgba(124,92,255,0.25); } .ds-find[data-error] input { border-color: #ffbe76; } .ds-find-msg { margin: 0; font-size: 13px; color: #ffbe76; }"
     },
     {
+      "name": "HUD Glass Panel",
+      "kind": "card",
+      "refersTo": "info-panel",
+      "description": "Space-map info panel: blurred glass over the full-bleed scene.",
+      "html": "<div class=\"ds-scene\"><aside class=\"ds-hud\"><div class=\"ds-hud-head\"><h2>Star KIC 11442793</h2><p>7 objects · 5,970 K surface</p></div><div class=\"ds-hud-body\"><p>A <strong>Sun-like star</strong> with seven known worlds.</p><dl class=\"ds-facts\"><dt>Distance</dt><dd>~2,545 ly</dd><dt>Confirmed</dt><dd>7</dd></dl></div></aside></div>",
+      "css": ".ds-scene { font-family: Geist, system-ui, sans-serif; padding: 24px; background: radial-gradient(circle at 30% 40%, rgba(255,217,176,0.35), transparent 30%), radial-gradient(circle at 70% 60%, rgba(124,92,255,0.4), transparent 40%), #030014; } .ds-hud { width: 340px; color: #efedfd; background: rgba(11,6,36,0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04); } .ds-hud-head { padding: 20px 20px 4px; } .ds-hud h2 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; } .ds-hud-head p { margin: 4px 0 0; color: rgba(239,237,253,0.64); font-size: 13px; } .ds-hud-body { padding: 12px 20px 20px; } .ds-hud-body p { margin: 0 0 12px; color: rgba(239,237,253,0.64); font-size: 14px; } .ds-hud-body strong { color: #efedfd; font-weight: 500; } .ds-facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 4px 0 0; font-size: 13px; font-feature-settings: 'tnum'; } .ds-facts dt { color: rgba(239,237,253,0.64); } .ds-facts dd { margin: 0; text-align: right; }"
+    },
+    {
+      "name": "Breadcrumbs",
+      "kind": "nav",
+      "refersTo": "crumb",
+      "description": "Space-map scale navigation; current step wears the violet on-state.",
+      "html": "<div class=\"ds-scene2\"><nav class=\"ds-crumbs\" aria-label=\"Scale\"><button>Milky Way</button><span class=\"ds-sep\">›</span><button>Kepler field</button><span class=\"ds-sep\">›</span><button aria-current=\"step\">KIC 11442793</button></nav></div>",
+      "css": ".ds-scene2 { font-family: Geist, system-ui, sans-serif; padding: 18px; background: #030014; } .ds-crumbs { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(11,6,36,0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 24px 60px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04); } .ds-crumbs button { font: inherit; border: 0; background: none; color: rgba(239,237,253,0.64); font-size: 13px; padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: background 0.2s cubic-bezier(0.16,1,0.3,1), color 0.2s; } .ds-crumbs button:hover { color: #efedfd; background: rgba(255,255,255,0.05); } .ds-crumbs button:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; } .ds-crumbs button[aria-current='step'] { color: #fff; background: #7c5cff; box-shadow: inset 0 -4px 8px rgba(164,143,255,0.35); } .ds-sep { color: rgba(239,237,253,0.64); opacity: 0.5; font-size: 12px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action (for example opening a system); violet with inner glow and a neutral drop.",
+      "html": "<div class=\"ds-pad\"><button class=\"ds-btn-primary\">Open system</button></div>",
+      "css": ".ds-pad { font-family: Geist, system-ui, sans-serif; padding: 18px; background: #030014; } .ds-btn-primary { font: inherit; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; cursor: pointer; padding: 9px 16px; font-size: 14px; font-weight: 500; color: #fff; background: #7c5cff; box-shadow: inset 0 -6px 12px rgba(164,143,255,0.35), 0 8px 20px -8px rgba(0,0,0,0.6); transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s; } .ds-btn-primary:hover { transform: translateY(-1px); box-shadow: inset 0 -6px 12px rgba(164,143,255,0.45), 0 10px 24px -8px rgba(0,0,0,0.7); } .ds-btn-primary:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on a hairline frame.",
+      "html": "<div class=\"ds-pad\"><button class=\"ds-btn-ghost\">Open in charts</button></div>",
+      "css": ".ds-pad { font-family: Geist, system-ui, sans-serif; padding: 18px; background: #030014; } .ds-btn-ghost { font: inherit; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); color: #efedfd; border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: border-color 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-btn-ghost:hover { border-color: rgba(164,143,255,0.5); } .ds-btn-ghost:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Scene Label + Hover Tip",
+      "kind": "custom",
+      "refersTo": "hover-tip",
+      "description": "Projected scene label with legibility shadow, and the shared hover tip.",
+      "html": "<div class=\"ds-sky2\"><span class=\"ds-label\">Kepler-90<small>KIC 11442793</small></span><span class=\"ds-tip\"><b>K00351.01</b> <span>Confirmed · 331.6 d</span></span></div>",
+      "css": ".ds-sky2 { font-family: Geist, system-ui, sans-serif; display: flex; gap: 40px; align-items: center; padding: 28px; background: radial-gradient(circle at 20% 50%, rgba(217,210,255,0.25), transparent 30%), #030014; color: #efedfd; } .ds-label { font-size: 12px; letter-spacing: 0.02em; text-shadow: 0 1px 8px rgba(3,0,20,0.9); white-space: nowrap; text-align: center; } .ds-label small { display: block; color: rgba(239,237,253,0.64); font-size: 11px; } .ds-tip { padding: 8px 10px; border-radius: 10px; font-size: 13px; background: #140b33; border: 1px solid #7c5cff; white-space: nowrap; } .ds-tip b { font-weight: 500; } .ds-tip span { color: rgba(239,237,253,0.64); }"
+    },
+    {
       "name": "Probability Slider",
       "kind": "input",
       "refersTo": "slider",
@@ -459,9 +586,10 @@
   ],
   "narrative": {
     "northStar": "The Night-Sky Instrument",
-    "overview": "This is the user-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand: the getdesign.md Reflect DESIGN.md is paywalled, so every value here was derived from the shipped `docs/index.html`, not copied from Reflect's spec. Geist (self-hosted, variable 100–900) substitutes for Reflect's proprietary AeonikPro. The world is a deep ink-violet sky with a single soft violet aurora at the top, lavender text, and hairline-framed app windows that hold the data without competing with it.\n\nThe data is the light source. Points on the scatter are the brightest things on the page; chrome is near-invisible (2% white fills, 7% white hairlines). Violet is the one interactive colour, and its glow is internal: inset shadows on pills and switches, a halo around the eclipse orb, never a coloured slab. Density is moderate and instrument-like: a wide framed plot, a narrow right rail of controls, tabular numerals everywhere.\n\nMotion is calm and single-eased (`cubic-bezier(0.16, 1, 0.3, 1)`): toggles slide, rows tint, and the signature moment is the eclipse orb igniting into a temperature-tinted star while orbits expand out of it. Reduced motion shows the static system.",
+    "overview": "This is the user-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand: the getdesign.md Reflect DESIGN.md is paywalled, so every value here was derived from the shipped pages, not copied from Reflect's spec. Two surfaces share the world: the chart explorer (`docs/explorer.html`) and the full-screen three.js space map (`docs/index.html` with `docs/space.js`). Geist (self-hosted, variable 100–900) substitutes for Reflect's proprietary AeonikPro. The world is a deep ink-violet sky with a single soft violet aurora at the top, lavender text, and hairline-framed app windows that hold the data without competing with it.\n\nThe data is the light source. Points on the scatter are the brightest things on the page; chrome is near-invisible (2% white fills, 7% white hairlines). Violet is the one interactive colour, and its glow is internal: inset shadows on pills and switches, a halo around the eclipse orb, never a coloured slab. Density is moderate and instrument-like: a wide framed plot, a narrow right rail of controls, tabular numerals everywhere.\n\nMotion is calm and single-eased (`cubic-bezier(0.16, 1, 0.3, 1)`): toggles slide, rows tint, and the signature moment is the eclipse orb igniting into a temperature-tinted star while orbits expand out of it. Reduced motion shows the static system.\n\nOn the space map the sky itself is the page: glass HUD panels float over a full-bleed scene, and the same data colours light the Kepler stars, so a confirmed planet looks the same in a chart, a table and the galaxy.",
     "keyCharacteristics": [
       "Dark-only (`color-scheme: dark`) ink-violet ground with one radial aurora.",
+      "On the space map, blurred glass HUD panels float over a full-bleed scene.",
       "Hairline-framed, near-transparent app windows with a soft drop and a 4% inset top highlight.",
       "One violet accent for interaction; a violet-to-magenta ramp reserved for model-estimated candidates.",
       "Geist 500 for headings, Geist 400 for everything else, tabular numerals throughout.",
@@ -490,7 +618,7 @@
       },
       {
         "name": "The Light Comes From Inside Rule",
-        "body": "Violet glows are inset or emitted by data; no element gets an outer coloured shadow except the orb and planets on the orbit canvas.",
+        "body": "Violet glows are inset or emitted by data; no element gets an outer coloured shadow except the orb and planets on the orbit canvas and the lit bodies of the 3D scene. Buttons that lift use neutral black drops.",
         "section": "elevation"
       }
     ],
@@ -501,6 +629,8 @@
       "Do make the legend the filter: toggle rows with counts, not a chart legend.",
       "Do set every number in tabular Geist and right-align numeric table columns.",
       "Do pair every status dot with the status word (visually hidden text or title) so colour is never the only signal.",
+      "Do float space-map HUD on `hud-glass` with a 14px backdrop blur, and offset the camera so the scene centres in the space the panel leaves free.",
+      "Do use the violet on-state (violet fill, white text, inset glow) for every \"current\" or \"on\" control: switches, view segments, current breadcrumb.",
       "Do draw confirmed marks last, above candidates and false positives.",
       "Do ease every transition with `cubic-bezier(0.16, 1, 0.3, 1)` and honour `prefers-reduced-motion`."
     ],
