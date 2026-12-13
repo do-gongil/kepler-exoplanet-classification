@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T07:02:34.800982+00:00",
+  "generatedAt": "2026-12-13T07:34:32.919709+00:00",
   "title": "Design System: Kepler Planet Explorer",
   "extensions": {
     "colorMeta": {
@@ -365,7 +365,7 @@
       {
         "name": "compact",
         "value": "980px",
-        "purpose": "Single minmax(0,1fr) column, 16px gutters, 12x14px bars, 34px title, 62vh plot, confirmed marks 4px/0.6, plot drag off."
+        "purpose": "Single minmax(0,1fr) column, 16px gutters, 12x14px bars, View switch then Find field on full-width rows, 34px title, 62vh plot, confirmed marks 4px/0.6, plot drag off."
       }
     ],
     "fonts": {
@@ -375,6 +375,12 @@
         "note": "Substitutes for Reflect's proprietary AeonikPro."
       }
     },
+    "oneOffs": [
+      {
+        "value": "#8fd3ff",
+        "purpose": "Earth marker in the 3D view only; not a system colour."
+      }
+    ],
     "provenance": "User-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand because the getdesign.md Reflect DESIGN.md is paywalled. Values derived from the shipped docs/index.html."
   },
   "components": [
@@ -401,6 +407,14 @@
       "description": "Legend row that is also the filter: swatch, name, count, switch; aria-pressed state.",
       "html": "<div style=\"background:#030014;padding:8px;width:340px\"><button class=\"ds-layer\" aria-pressed=\"true\"><span class=\"ds-sw\" style=\"background:#d9d2ff\"></span><span class=\"ds-name\">Confirmed planets</span><span class=\"ds-count\">2,746</span><span class=\"ds-switch\"></span></button><button class=\"ds-layer\" aria-pressed=\"false\"><span class=\"ds-sw\" style=\"background:#5a5379\"></span><span class=\"ds-name\">False positives</span><span class=\"ds-count\">4,582</span><span class=\"ds-switch\"></span></button></div>",
       "css": ".ds-layer { font-family: Geist, system-ui, sans-serif; width: 100%; display: grid; grid-template-columns: 14px 1fr auto 30px; gap: 12px; align-items: center; padding: 10px; border: 0; border-radius: 10px; background: none; color: #efedfd; font-size: 14px; text-align: left; cursor: pointer; font-feature-settings: 'tnum'; transition: background 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-layer:hover { background: rgba(255,255,255,0.035); } .ds-layer:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; border-radius: 6px; } .ds-count { color: rgba(239,237,253,0.64); font-size: 13px; } .ds-sw { width: 10px; height: 10px; border-radius: 50%; justify-self: center; } .ds-switch { width: 30px; height: 18px; border-radius: 9px; background: rgba(255,255,255,0.08); position: relative; transition: background 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: rgba(239,237,253,0.64); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), background 0.25s; } .ds-layer[aria-pressed='true'] .ds-switch { background: #7c5cff; box-shadow: inset 0 -4px 8px rgba(164,143,255,0.35); } .ds-layer[aria-pressed='true'] .ds-switch::after { transform: translateX(12px); background: #fff; } .ds-layer[aria-pressed='false'] .ds-name, .ds-layer[aria-pressed='false'] .ds-sw { opacity: 0.4; }"
+    },
+    {
+      "name": "View Switch",
+      "kind": "chip",
+      "refersTo": "view-switch",
+      "description": "Segmented control in the plot title bar choosing Orbits, Sky map or 3D from Earth; active segment wears the switch-on violet.",
+      "html": "<div class=\"ds-viewswrap\"><div class=\"ds-views\" role=\"group\" aria-label=\"View\"><button aria-pressed=\"true\">Orbits</button><button aria-pressed=\"false\">Sky map</button><button aria-pressed=\"false\">3D from Earth</button></div></div>",
+      "css": ".ds-viewswrap { font-family: Geist, system-ui, sans-serif; background: #030014; padding: 14px 18px; } .ds-views { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; background: rgba(255,255,255,0.02); } .ds-views button { font: inherit; font-size: 13px; color: rgba(239,237,253,0.64); background: none; border: 0; border-radius: 7px; padding: 4px 10px; cursor: pointer; transition: color 0.2s cubic-bezier(0.16,1,0.3,1), background 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-views button:hover { color: #efedfd; } .ds-views button:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; } .ds-views button[aria-pressed='true'] { color: #fff; background: #7c5cff; box-shadow: inset 0 -4px 8px rgba(164,143,255,0.35); }"
     },
     {
       "name": "Find Field",

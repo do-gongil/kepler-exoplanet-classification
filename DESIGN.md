@@ -63,6 +63,7 @@ rounded:
   inset: "12px"
   field: "8px"
   row: "10px"
+  segment: "7px"
   switch: "9px"
   pill: "32px"
 spacing:
@@ -112,6 +113,18 @@ components:
     padding: "6px 8px"
   link:
     textColor: "{colors.violet-soft}"
+  view-switch:
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.row}"
+    padding: "3px"
+  view-button:
+    textColor: "{colors.text-2}"
+    typography: "{typography.label}"
+    rounded: "{rounded.segment}"
+    padding: "4px 10px"
+  view-button-active:
+    backgroundColor: "{colors.violet}"
+    textColor: "#ffffff"
   find-field:
     backgroundColor: "rgba(255, 255, 255, 0.03)"
     textColor: "{colors.text}"
@@ -200,7 +213,7 @@ The grid stretches its rows; the plot window is a flex column whose plot fills t
 
 Inside windows: a wrapping bar with 14px × 18px padding, centred items, a 10px × 12px gap and a hairline under it; body content inset 18px; toggle rows padded 10px inside an 8px well.
 
-Under 980px the grid collapses to `minmax(0, 1fr)`, gutters drop to 16px, window bars tighten to 12px × 14px, the title drops to 34px, the plot minimum to `max(360px, 62vh)`, the Find field takes its own full-width row under the bar title, confirmed marks shrink to 4px at 60% opacity so the dense core stays readable, plot dragging is disabled so touch scrolls the page, and opening a system scrolls its window into view.
+Under 980px the grid collapses to `minmax(0, 1fr)`, gutters drop to 16px, window bars tighten to 12px × 14px, the title drops to 34px, the plot minimum to `max(360px, 62vh)`, the View switch and then the Find field each take their own full-width row under the bar title, confirmed marks shrink to 4px at 60% opacity so the dense core stays readable, plot dragging is disabled so touch scrolls the page, and opening a system scrolls its window into view.
 
 ## Elevation & Depth
 
@@ -228,11 +241,18 @@ Hairline glass frame for every content region.
 - **Background:** `panel` glass over the ink ground.
 - **Shadow Strategy:** Window float (see Elevation).
 - **Border:** 1px `line`.
-- **Bar:** title left, then optional Find field and pill pushed right; items centred, wrapping with a 10px × 12px gap, 14px × 18px padding, hairline divider below. Bar messages (for example the Find error) take their own full-width row.
+- **Bar:** title left (its text names the current view), then the View switch, with the Find field and pill pushed right; items centred, wrapping with a 10px × 12px gap, 14px × 18px padding, hairline divider below. Bar messages (for example the Find error) take their own full-width row.
 
 ### Pill
 Quiet status readout (for example "9,201 shown").
 - **Style:** `text-2` at 13px, 3px × 11px padding, 1px `line` border, fully round, inner violet glow from below.
+
+### View Switch
+A segmented control (`role="group"`, label "View") right after the plot title, choosing Orbits, Sky map or 3D from Earth.
+- **Container:** 2% white fill, 1px `line` border, 10px radius, 3px padding, 2px gap.
+- **Segments:** 13px `text-2`, 7px radius, 4px × 10px padding; hover brightens text to `text`.
+- **Active** (`aria-pressed="true"`): white text on `violet` with the switch-on inner glow, the same on-state as a toggle switch.
+- **Narrow:** under 980px it takes a full-width row above the Find field, segments sharing the width equally.
 
 ### Find Field
 Search in the plot's title bar (`role="search"`) for a KOI or star number.
@@ -259,8 +279,17 @@ A full-width button per data layer: swatch, name, count, switch.
 ### Scatter Plot (signature)
 Plotly on a transparent paper, log-log axes with hand-set decade ticks (period 1, 10, 100, 1,000; radius 0.5 to 100), 5% white gridlines and 12% white axis lines, `text-2` tick labels, no legend, no colorbar. Marks draw in order false positives, candidates, confirmed: false positives 4px at 55% opacity, candidates 6px diamonds coloured by probability with opacity 0.6 + 0.4·p, confirmed 5px at 85% on top (4px at 60% under 980px). A selected system is ringed with 16px open white circles. Hover labels are deep violet (`#140b33`) with a `violet` border and Geist 13px.
 
+### Plot Views
+All three views keep the same marks, colours and order (false positives, candidates, confirmed); only the space changes.
+- **Orbits:** period × radius, as above.
+- **Sky map:** right ascension reversed so east is on the left, declination scaled by 1/cos(44.5°) so the Kepler field keeps its true shape, ticks suffixed with °.
+- **3D from Earth:** Plotly scatter3d in a transparent scene with true data proportions, 7% white gridlines, 12px axis titles and 11px ticks in `text-2`. Marks shrink to 0.45× their 2D size; candidates sit at 0.8 opacity, other layers at 0.5 or less. Earth is a 6px sky-blue (`#8fd3ff`, used only here) marker labelled "Earth"; an open system gets a 2px white sight line (55%) from Earth and a 9px open white circle.
+
 ### Orbit Canvas (signature)
 A 16:10 `eclipse-ink` viewport with 12px corners and a sparse field of faint lavender stars. At rest it shows the eclipse orb: a dark disc with a lavender light rim, a violet halo and three faint guide rings, with "Click a dot to open its system" beneath. Opening a system ignites the disc into a star tinted by its surface temperature, then expands orbits at real period ratios over 1.1s, with radii scaled (`(30 + 76·√(a/aMax))·u`, u = canvas height / 250) so the outermost orbit and its planet stay inside the frame with an exponential ease-out; planets glow in their status colour (false positives without glow). Reduced motion renders the final state without animation.
+
+### System Location Line
+Under the system meta, in `text` rather than `text-2`: approximate distance in light-years with its uncertainty, then RA and Dec in degrees and the sky field. Hidden when empty.
 
 ### Data Table
 Sits in a 186px-tall scroll area; when rows overflow, the bottom fades through a mask (`linear-gradient(#000 82%, rgba(0,0,0,0.25))`) that clears once scrolled to the end. Columns are Object, Orbit (days), Radius, and Model guess (only when the system holds a candidate). There is no status column: each object name leads with a 7px dot in its status colour, and the status word sits in a visually hidden span and the cell title, so the dot is never the only carrier. 13px, 7px × 8px cells (6px × 8px headers), cells never wrap, hairline row dividers, `text-2` column headers on a sticky `ink-raised` header with a strong hairline; every column after the first is right-aligned.

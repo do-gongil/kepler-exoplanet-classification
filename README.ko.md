@@ -10,7 +10,7 @@
 NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오탐으로 분류하고, 아직 확인되지 않은 후보에 확률을 매깁니다.
 "정확도 94.8%, AUC 0.984, 90% 이상 후보 349개"라는 소셜미디어 게시물을 검증하면서 시작했습니다. 그 숫자 중 얼마만큼이 **데이터 누수 없이** 나오는지 확인합니다.
 
-**[라이브 탐색기](https://do-gongil.github.io/kepler-exoplanet-classification/)**: 모든 KOI를 궤도 주기와 반지름으로 찍은 그래프입니다. 점을 클릭하거나 KOI 번호로 검색하면 그 별의 행성계가 열립니다.
+**[라이브 탐색기](https://do-gongil.github.io/kepler-exoplanet-classification/)**: 모든 KOI를 궤도 주기·반지름, 하늘 위치, 지구로부터의 거리(3D)로 볼 수 있습니다. 점을 클릭하거나 KOI 번호로 검색하면 그 별의 행성계가 열립니다.
 
 ## Demo
 
@@ -21,6 +21,14 @@ NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오�
 **행성계 보기**: 점을 클릭하거나 `K00750`처럼 검색하면 그 별의 행성계가 열립니다. 궤도는 실제 주기 비율로 돌고, 별은 표면 온도에 따른 색으로 그려집니다.
 
 ![행성계 보기](docs/screenshots/system.png)
+
+**하늘 지도**: 같은 KOI를 적경·적위로 찍으면, 백조자리와 거문고자리에 걸친 Kepler의 CCD 모듈 21개 윤곽이 저절로 드러납니다.
+
+![하늘 지도](docs/screenshots/sky.jpg)
+
+**지구 기준 3D**: 각 별을 방향과 지구로부터의 거리로 배치했습니다. Kepler는 은하의 좁은 원뿔 하나만 계속 바라봤고, 별 대부분은 약 5,000광년 안에 있습니다. 선은 열린 행성계를 가리킵니다(여기서는 Kepler-90, 약 2,640 ± 390광년).
+
+![지구 기준 3D](docs/screenshots/3d.jpg)
 
 ## Results
 
@@ -50,7 +58,9 @@ flowchart LR
     EXT --> F --> FJ["feature_expansion.json"]
     F --> R["kepler_retune_expanded.py<br/>재튜닝 · 전체 행으로 재학습"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
     R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
+    TAP -->|"적경·적위 + DR25 거리"| POS["kepler_positions.csv"]
     RJ --> S["make_site_data.py"] --> SITE["docs/data.json → docs/index.html<br/>GitHub Pages"]
+    POS --> S
 ```
 
 ## Leakage matters more than tuning
@@ -90,15 +100,15 @@ kepler-exoplanet-classification/
 ├── kepler_feature_expansion.py      실험 4 · kepler_cumulative_extra.csv 다운로드
 ├── kepler_retune_expanded.py        실험 5 · COLS44와 engineer()가 여기 있음
 ├── kepler_group_split.py            실험 6
-├── make_site_data.py                탐색기용 docs/data.json 생성
+├── make_site_data.py                탐색기용 docs/data.json 생성 · 하늘 좌표·거리 다운로드
 ├── check_site.js                    탐색기 검색 파서 자체 점검
 ├── *.json, candidates_scored*.csv   커밋된 결과 요약
 ├── requirements.txt
 └── docs/                            GitHub Pages 루트
     ├── index.html                   탐색기 (정적 파일 하나, Plotly는 CDN)
-    ├── data.json                    KOI 9,201개의 주기·반지름·모델 확률
+    ├── data.json                    KOI 9,201개의 주기·반지름·모델 확률·하늘 좌표·거리
     ├── fonts/geist-latin.woff2      자체 호스팅 Geist 폰트
-    └── screenshots/                 README 스크린샷 (2)
+    └── screenshots/                 README 스크린샷 (4)
 ```
 
 ## Running
@@ -132,10 +142,11 @@ node check_site.js                      # 검색 파서 자체 점검
 - 테스트 분할을 여러 실험에서 확인했기 때문에 테스트 수치는 완전히 독립적인 평가가 아닙니다. 교차검증 수치를 우선하세요.
 - 마지막 단계 이전의 후보 개수는 학습 분할로 학습한 모델 기준이고, 최종 417개는 학습용 데이터 전체로 다시 학습한 모델 기준입니다.
 - 기본 특징에 들어 있는 `koi_time0bk`(통과 시각 기준점)는 물리량보다 관측 시기를 일부 반영할 수 있습니다.
+- 탐색기의 거리는 Gaia 시차가 아니라 Kepler DR25 항성 테이블의 등시선 적합값(Mathur et al. 2017)이며, 오차 중앙값이 약 ±22%입니다. 적합 거리가 0이거나 10,000 pc를 넘는 별 30개는 거리 미상으로 처리했고, 3D 보기에서는 16,000광년보다 먼 별(1% 미만)을 뺐습니다.
 
 ## Data source
 
-NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26133/NEA4](https://doi.org/10.26133/NEA4)), `https://exoplanetarchive.ipac.caltech.edu/TAP/sync` 경유.
+NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26133/NEA4](https://doi.org/10.26133/NEA4))와 Kepler Stellar Properties(`keplerstellar`, DR25 배포본), `https://exoplanetarchive.ipac.caltech.edu/TAP/sync` 경유.
 
 ## Stack
 

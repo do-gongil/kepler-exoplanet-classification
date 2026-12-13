@@ -10,7 +10,7 @@ English · [한국어](README.ko.md)
 Classifies Kepler Objects of Interest (KOI) from the NASA Exoplanet Archive as confirmed planets or false positives, then scores the unconfirmed candidates.
 It started as a check of a social-media post claiming 94.8% accuracy, AUC 0.984 and 349 candidates above 90% — how much of that is reachable **without data leakage**?
 
-**[Live explorer](https://do-gongil.github.io/kepler-exoplanet-classification/)**: every KOI plotted by orbital period and radius; click a dot or search a KOI to open its star system.
+**[Live explorer](https://do-gongil.github.io/kepler-exoplanet-classification/)**: every KOI plotted by orbital period and radius, on the sky, and in 3D by distance from Earth; click a dot or search a KOI to open its star system.
 
 ## Demo
 
@@ -21,6 +21,14 @@ It started as a check of a social-media post claiming 94.8% accuracy, AUC 0.984 
 **System view**: clicking a dot (or searching `K00750`) opens that star's system, with orbits at their real period ratios and the star tinted by its temperature.
 
 ![System view](docs/screenshots/system.png)
+
+**Sky map**: the same KOIs by right ascension and declination. The outline of Kepler's 21 CCD modules over Cygnus and Lyra appears on its own.
+
+![Sky map](docs/screenshots/sky.jpg)
+
+**3D from Earth**: each star placed by its direction and its distance from Earth. Kepler stared down one narrow cone of the Galaxy; most of its stars sit within about 5,000 light-years. The line points at the open system (here Kepler-90, about 2,640 ± 390 light-years).
+
+![3D from Earth](docs/screenshots/3d.jpg)
 
 ## Results
 
@@ -50,7 +58,9 @@ flowchart LR
     EXT --> F --> FJ["feature_expansion.json"]
     F --> R["kepler_retune_expanded.py<br/>retune · refit on all rows"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
     R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
+    TAP -->|"ra · dec + DR25 distance"| POS["kepler_positions.csv"]
     RJ --> S["make_site_data.py"] --> SITE["docs/data.json → docs/index.html<br/>GitHub Pages"]
+    POS --> S
 ```
 
 ## Leakage matters more than tuning
@@ -90,15 +100,15 @@ kepler-exoplanet-classification/
 ├── kepler_feature_expansion.py      experiment 4 · downloads kepler_cumulative_extra.csv
 ├── kepler_retune_expanded.py        experiment 5 · COLS44 and engineer() live here
 ├── kepler_group_split.py            experiment 6
-├── make_site_data.py                builds docs/data.json for the explorer
+├── make_site_data.py                builds docs/data.json · downloads sky positions and distances
 ├── check_site.js                    self-check for the explorer's search parser
 ├── *.json, candidates_scored*.csv   committed result summaries
 ├── requirements.txt
 └── docs/                            GitHub Pages root
     ├── index.html                   the explorer (single static file, Plotly from CDN)
-    ├── data.json                    9,201 KOIs with period, radius, model probability
+    ├── data.json                    9,201 KOIs: period, radius, model probability, sky position, distance
     ├── fonts/geist-latin.woff2      self-hosted Geist
-    └── screenshots/                 README screenshots (2)
+    └── screenshots/                 README screenshots (4)
 ```
 
 ## Running
@@ -132,10 +142,11 @@ node check_site.js                      # search parser self-check
 - The test split was looked at in several experiments, so the test numbers are not a pristine held-out evaluation; prefer the cross-validated figures.
 - Candidate counts before the last step came from training-split models; the final 417 came from a model refit on all labelled rows.
 - `koi_time0bk` (transit epoch) is among the base features and may partly encode observation timing rather than physics.
+- Distances in the explorer come from the Kepler DR25 stellar table (isochrone fits, Mathur et al. 2017), not Gaia parallaxes; the median uncertainty is about ±22%. 30 stars with fitted distances of 0 or above 10,000 pc are treated as unknown, and the 3D view leaves out the under 1% of stars beyond 16,000 light-years.
 
 ## Data source
 
-NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26133/NEA4](https://doi.org/10.26133/NEA4)), via `https://exoplanetarchive.ipac.caltech.edu/TAP/sync`.
+NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26133/NEA4](https://doi.org/10.26133/NEA4)) and Kepler Stellar Properties (`keplerstellar`, DR25 delivery), via `https://exoplanetarchive.ipac.caltech.edu/TAP/sync`.
 
 ## Stack
 
