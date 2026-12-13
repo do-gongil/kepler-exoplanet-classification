@@ -1,0 +1,288 @@
+---
+name: Kepler Planet Explorer
+description: A night-sky instrument for browsing every object NASA's Kepler telescope flagged as a possible planet.
+colors:
+  ink: "#030014"
+  ink-raised: "#0b0624"
+  eclipse-ink: "#05011a"
+  text: "#efedfd"
+  text-2: "rgba(239, 237, 253, 0.64)"
+  line: "rgba(255, 255, 255, 0.07)"
+  line-strong: "rgba(255, 255, 255, 0.12)"
+  panel: "rgba(255, 255, 255, 0.02)"
+  violet: "#7c5cff"
+  violet-soft: "#a48fff"
+  confirmed: "#d9d2ff"
+  false-pos: "#5a5379"
+  cand-low: "#5641c4"
+  cand-mid: "#8b5cf6"
+  cand-rose: "#d65fd0"
+  cand-high: "#ff8fd8"
+  candidate-solid: "#c084fc"
+  error: "#ffbe76"
+typography:
+  display:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "54px"
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 500
+    lineHeight: 1.55
+  body-large:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.55
+  body:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.55
+    fontFeature: "\"tnum\""
+  control:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.55
+  caption:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.55
+rounded:
+  window: "16px"
+  inset: "12px"
+  field: "8px"
+  row: "10px"
+  switch: "9px"
+  pill: "32px"
+spacing:
+  row: "10px"
+  bar-y: "14px"
+  panel-x: "18px"
+  gap: "20px"
+  page-x: "32px"
+  page-x-compact: "16px"
+components:
+  window:
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.window}"
+  window-bar:
+    textColor: "{colors.text}"
+    typography: "{typography.title}"
+    padding: "14px 18px"
+  pill:
+    textColor: "{colors.text-2}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "3px 11px"
+  layer-row:
+    textColor: "{colors.text}"
+    typography: "{typography.control}"
+    rounded: "{rounded.row}"
+    padding: "10px"
+  layer-row-hover:
+    backgroundColor: "rgba(255, 255, 255, 0.035)"
+  switch-off:
+    backgroundColor: "rgba(255, 255, 255, 0.08)"
+    rounded: "{rounded.switch}"
+    width: "30px"
+    height: "18px"
+  switch-on:
+    backgroundColor: "{colors.violet}"
+    rounded: "{rounded.switch}"
+    width: "30px"
+    height: "18px"
+  orbit-canvas:
+    backgroundColor: "{colors.eclipse-ink}"
+    rounded: "{rounded.inset}"
+  table-header:
+    backgroundColor: "{colors.ink-raised}"
+    textColor: "{colors.text-2}"
+    typography: "{typography.label}"
+    padding: "6px 8px"
+  link:
+    textColor: "{colors.violet-soft}"
+  find-field:
+    backgroundColor: "rgba(255, 255, 255, 0.03)"
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.field}"
+    padding: "6px 10px 6px 31px"
+    width: "250px"
+---
+
+# Design System: Kepler Planet Explorer
+
+## Overview
+
+**Creative North Star: "The Night-Sky Instrument"**
+
+This is the user-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand: the getdesign.md Reflect DESIGN.md is paywalled, so every value here was derived from the shipped `docs/index.html`, not copied from Reflect's spec. Geist (self-hosted, variable 100–900) substitutes for Reflect's proprietary AeonikPro. The world is a deep ink-violet sky with a single soft violet aurora at the top, lavender text, and hairline-framed app windows that hold the data without competing with it.
+
+The data is the light source. Points on the scatter are the brightest things on the page; chrome is near-invisible (2% white fills, 7% white hairlines). Violet is the one interactive colour, and its glow is internal: inset shadows on pills and switches, a halo around the eclipse orb, never a coloured slab. Density is moderate and instrument-like: a wide framed plot, a narrow right rail of controls, tabular numerals everywhere.
+
+Motion is calm and single-eased (`cubic-bezier(0.16, 1, 0.3, 1)`): toggles slide, rows tint, and the signature moment is the eclipse orb igniting into a temperature-tinted star while orbits expand out of it. Reduced motion shows the static system.
+
+**Key Characteristics:**
+- Dark-only (`color-scheme: dark`) ink-violet ground with one radial aurora.
+- Hairline-framed, near-transparent app windows with a soft drop and a 4% inset top highlight.
+- One violet accent for interaction; a violet-to-magenta ramp reserved for model-estimated candidates.
+- Geist 500 for headings, Geist 400 for everything else, tabular numerals throughout.
+- The legend is the filter: toggle rows and a gradient slider, no chart legend or colorbar.
+
+## Colors
+
+A monochrome ink-violet world lit by lavender text and one violet accent, with a separate violet-to-pink ramp that encodes model probability.
+
+### Primary
+- **Aurora Violet** (`violet`): the active state. Switch tracks when on, the aurora wash at the top of the page, the selection highlight, the focus halo around the slider thumb, the hover-label border.
+- **Soft Violet** (`violet-soft`): violet as text and line. Links, the focus-visible outline, the caret, the active modebar icon, the inset glow inside pills and switches, the eclipse rim's shadow.
+
+### Secondary (data encoding)
+- **Pale Lavender** (`confirmed`): confirmed planets. The brightest data mark; also the status dot in the system table.
+- **Dim Slate Violet** (`false-pos`): false positives. Deliberately recessive so the eye skips them.
+- **Candidate Ramp** (`cand-low` → `cand-mid` at 55% → `cand-rose` at 80% → `cand-high`): model-estimated resemblance to confirmed planets, from blue-violet through violet and orchid to pink. Used identically by the scatter colourscale, the slider track and the legend's diamond swatch.
+- **Candidate Orchid** (`candidate-solid`): the single tint for a candidate where a ramp position cannot be shown (system table status dot, planets in the orbit canvas).
+
+### Feedback
+- **Signal Amber** (`error`): input errors only (the Find field's border and message). Amber sits outside both the violet accent and the candidate ramp, so an error can never be read as data.
+
+### Neutral
+- **Ink Violet** (`ink`): page ground and scrollbar track.
+- **Raised Ink** (`ink-raised`): the opaque sticky header of the system table, so rows scroll cleanly beneath it.
+- **Eclipse Ink** (`eclipse-ink`): the orbit canvas surface and the dark disc of the unopened orb; one step lighter than the ground so the canvas reads as a viewport.
+- **Lavender** (`text`): primary text, plot font, table values.
+- **Lavender 64%** (`text-2`): secondary text, counts, axis ticks, captions, pill text.
+- **Hairline** (`line`) and **Hairline Strong** (`line-strong`): window borders and row dividers; the strong variant only under table headers and on plot axis lines.
+- **Glass** (`panel`): window fill. Never more opaque than this; the aurora shows through.
+
+### Named Rules
+**The One Accent Rule.** Violet means "on" or "interactive". It never encodes data and never fills a panel.
+
+**The Ramp Is the Model Rule.** The violet-to-pink ramp appears only where the model's candidate probability is being shown (scatter, slider, candidate swatch). Confirmed and false-positive marks never use it, and it is always paired with copy saying it is a model guess.
+
+## Typography
+
+**Display Font:** Geist (with system-ui, sans-serif)
+**Body Font:** Geist (with system-ui, sans-serif)
+
+**Character:** One neutral grotesk at two weights. Size and the tight negative tracking on the title do the hierarchy work; numbers are tabular so counts and table columns align.
+
+### Hierarchy
+- **Display** (500, 54px, 1.1, -0.03em; 34px under 980px): the page title only. Balanced wrapping.
+- **Title** (500, 16px; 15px in window bars under 980px): window bar headings and the open system's name.
+- **Body Large** (400, 16px, 1.55): the lede under the title, capped at 66ch with `text-wrap: pretty`, in `text-2`.
+- **Body** (400, 15px, 1.55, `tnum`): base text.
+- **Control** (400, 14px): layer toggle rows.
+- **Label** (400, 13px): pills, counts, slider label, notes, table cells, system meta, footer, Plotly axis titles and hover labels.
+- **Caption** (400, 12px): slider end labels and Plotly tick labels.
+
+### Named Rules
+**The Two Weights Rule.** Only 400 and 500. Emphasis comes from colour (`text` vs `text-2`) and size, not bold.
+
+**The Tabular Rule.** `font-feature-settings: "tnum"` is set on body and inherited everywhere; every count, percentage and measurement aligns.
+
+## Layout
+
+A centred page capped at 1600px. The masthead (mark + title + lede) sits top-left with 40px top padding. Below it, a two-column grid: the framed scatter fills `minmax(0, 1fr)` and a fixed 380px right rail stacks the filter window and the system window, all separated by a 20px gap. Page gutters are 32px.
+
+The grid stretches its rows; the plot window is a flex column whose plot fills the remaining height (`flex: 1`, minimum `clamp(440px, calc(100vh - 290px), 760px)`), while the rail aligns to the top. The framed scatter fills the first viewport below the masthead and grows to the rail's height when a system opens.
+
+Inside windows: a wrapping bar with 14px × 18px padding, centred items, a 10px × 12px gap and a hairline under it; body content inset 18px; toggle rows padded 10px inside an 8px well.
+
+Under 980px the grid collapses to `minmax(0, 1fr)`, gutters drop to 16px, window bars tighten to 12px × 14px, the title drops to 34px, the plot minimum to `max(360px, 62vh)`, the Find field takes its own full-width row under the bar title, confirmed marks shrink to 4px at 60% opacity so the dense core stays readable, plot dragging is disabled so touch scrolls the page, and opening a system scrolls its window into view.
+
+## Elevation & Depth
+
+Depth comes from translucency and light, not stacked surfaces. Windows are 2% white glass on the ink ground with one soft, deep drop shadow and a faint inset top highlight. Interactive elements glow from inside (inset violet). The only bright, outward glow is the eclipse orb and its planets on the canvas.
+
+### Shadow Vocabulary
+- **Window float** (`box-shadow: 0 24px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04)`): every framed window.
+- **Pill inner glow** (`box-shadow: inset 0 -7px 11px rgba(164,143,255,0.12)`): status pills.
+- **Switch-on inner glow** (`box-shadow: inset 0 -4px 8px rgba(164,143,255,0.35)`): toggle track when on.
+- **Thumb halo** (`box-shadow: 0 0 0 4px rgba(124,92,255,0.35), 0 2px 6px rgba(0,0,0,0.5)`): range slider thumb.
+- **Aurora** (`radial-gradient(60rem 26rem at 30% -8rem, rgba(124,92,255,0.22), transparent 70%)`): page background, once, at the top.
+
+### Named Rules
+**The Light Comes From Inside Rule.** Violet glows are inset or emitted by data; no element gets an outer coloured shadow except the orb and planets on the orbit canvas.
+
+## Shapes
+
+Soft, nested radii that tighten as elements get smaller: windows 16px, the orbit canvas 12px, toggle rows 10px, the switch 9px (a full capsule at 18px tall), pills fully round (32px), slider track 3px, focus outline 6px. Circles mark confirmed and false-positive data; candidates are diamonds (Plotly `diamond`, and a 2px-radius rotated square in the legend). Borders are always 1px hairlines.
+
+## Components
+
+### Window
+Hairline glass frame for every content region.
+- **Corner Style:** 16px.
+- **Background:** `panel` glass over the ink ground.
+- **Shadow Strategy:** Window float (see Elevation).
+- **Border:** 1px `line`.
+- **Bar:** title left, then optional Find field and pill pushed right; items centred, wrapping with a 10px × 12px gap, 14px × 18px padding, hairline divider below. Bar messages (for example the Find error) take their own full-width row.
+
+### Pill
+Quiet status readout (for example "9,201 shown").
+- **Style:** `text-2` at 13px, 3px × 11px padding, 1px `line` border, fully round, inner violet glow from below.
+
+### Find Field
+Search in the plot's title bar (`role="search"`) for a KOI or star number.
+- **Style:** 250px wide, 13px text, 3% white fill, 1px `line` border, gently rounded (8px), padding 6px 10px 6px 31px; a 14px stroked search icon (1.6 stroke, `text-2`) inset 10px from the left; `text-2` placeholder.
+- **Focus:** no outline; the border turns `violet-soft` with a 3px `rgba(124,92,255,0.25)` ring. Border and ring ease over 0.2s.
+- **Error:** the border turns `error` amber, and a 13px `error` message (`role="status"`) appears on its own full-width row under the bar.
+- **Narrow:** under 980px the field spans the full width on its own row beneath the title.
+
+### Layer Toggle Row (legend-as-filter)
+A full-width button per data layer: swatch, name, count, switch.
+- **Shape:** 10px radius, 4-column grid (14px swatch, name, count, 30px switch), 12px gap, 10px padding.
+- **Hover:** background tints to 3.5% white over 0.2s ease-out.
+- **State:** `aria-pressed`. Off dims the swatch and name to 40% opacity and parks the switch.
+
+### Switch
+- **Off:** 30 × 18px capsule, 8% white track, `text-2` knob.
+- **On:** `violet` track with its inner glow, white knob slid 12px. Track and knob animate over 0.25s ease-out.
+
+### Probability Slider
+- **Track:** 6px, 3px radius, filled with the candidate ramp so the control doubles as the colour key.
+- **Thumb:** 18px white circle with the violet thumb halo.
+- **Context:** label + live percentage above, "Unlike / Like known planets" captions below, and a note that the colour is a model estimate.
+
+### Scatter Plot (signature)
+Plotly on a transparent paper, log-log axes with hand-set decade ticks (period 1, 10, 100, 1,000; radius 0.5 to 100), 5% white gridlines and 12% white axis lines, `text-2` tick labels, no legend, no colorbar. Marks draw in order false positives, candidates, confirmed: false positives 4px at 55% opacity, candidates 6px diamonds coloured by probability with opacity 0.6 + 0.4·p, confirmed 5px at 85% on top (4px at 60% under 980px). A selected system is ringed with 16px open white circles. Hover labels are deep violet (`#140b33`) with a `violet` border and Geist 13px.
+
+### Orbit Canvas (signature)
+A 16:10 `eclipse-ink` viewport with 12px corners and a sparse field of faint lavender stars. At rest it shows the eclipse orb: a dark disc with a lavender light rim, a violet halo and three faint guide rings, with "Click a dot to open its system" beneath. Opening a system ignites the disc into a star tinted by its surface temperature, then expands orbits at real period ratios over 1.1s, with radii scaled (`(30 + 76·√(a/aMax))·u`, u = canvas height / 250) so the outermost orbit and its planet stay inside the frame with an exponential ease-out; planets glow in their status colour (false positives without glow). Reduced motion renders the final state without animation.
+
+### Data Table
+Sits in a 186px-tall scroll area; when rows overflow, the bottom fades through a mask (`linear-gradient(#000 82%, rgba(0,0,0,0.25))`) that clears once scrolled to the end. Columns are Object, Orbit (days), Radius, and Model guess (only when the system holds a candidate). There is no status column: each object name leads with a 7px dot in its status colour, and the status word sits in a visually hidden span and the cell title, so the dot is never the only carrier. 13px, 7px × 8px cells (6px × 8px headers), cells never wrap, hairline row dividers, `text-2` column headers on a sticky `ink-raised` header with a strong hairline; every column after the first is right-aligned.
+
+### Links
+`violet-soft`, underline offset 3px at 40% opacity, full opacity on hover.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep windows as glass: `panel` fill, 1px `line` border, 16px radius, Window float shadow.
+- **Do** reserve `violet` for on/interactive states and `violet-soft` for links, focus and glows.
+- **Do** use the candidate ramp only for model probability, and always say near it that it is a model guess.
+- **Do** make the legend the filter: toggle rows with counts, not a chart legend.
+- **Do** set every number in tabular Geist and right-align numeric table columns.
+- **Do** pair every status dot with the status word (visually hidden text or title) so colour is never the only signal.
+- **Do** draw confirmed marks last, above candidates and false positives.
+- **Do** ease every transition with `cubic-bezier(0.16, 1, 0.3, 1)` and honour `prefers-reduced-motion`.
+
+### Don't:
+- **Don't** add opaque grey panels or raise window fill above 2% white; that is the stock dark dashboard this world refuses.
+- **Don't** show Plotly's default legend or a colorbar.
+- **Don't** use weights other than 400 and 500.
+- **Don't** give UI elements outer coloured glows; glow belongs inside controls and to the orb and planets.
+- **Don't** colour confirmed or false-positive marks from the candidate ramp.

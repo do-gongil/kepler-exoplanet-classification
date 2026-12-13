@@ -1,0 +1,66 @@
+{
+  "method": "5-fold CV on all labelled rows; StratifiedKFold vs StratifiedGroupKFold(kepid); fixed hyperparameters, no retuning",
+  "data": {
+    "labelled_rows": 7587,
+    "stars": 6641,
+    "rows_on_multi_koi_stars": 1597,
+    "confirmed_rate_multi_koi_stars": 0.82,
+    "confirmed_rate_single_koi_stars": 0.24
+  },
+  "results": [
+    {
+      "setup": "baseline_rf_12",
+      "split": "random",
+      "n_features": 12,
+      "cv_auc": 0.9735,
+      "cv_accuracy": 0.9225,
+      "acc_multi_koi_stars": 0.9236,
+      "acc_single_koi_stars": 0.9222
+    },
+    {
+      "setup": "baseline_rf_12",
+      "split": "group_kepid",
+      "n_features": 12,
+      "cv_auc": 0.9726,
+      "cv_accuracy": 0.9197,
+      "acc_multi_koi_stars": 0.9192,
+      "acc_single_koi_stars": 0.9199
+    },
+    {
+      "setup": "retuned_hgb_44",
+      "split": "random",
+      "n_features": 44,
+      "cv_auc": 0.9871,
+      "cv_accuracy": 0.9485,
+      "acc_multi_koi_stars": 0.9512,
+      "acc_single_koi_stars": 0.9477
+    },
+    {
+      "setup": "retuned_hgb_44",
+      "split": "group_kepid",
+      "n_features": 44,
+      "cv_auc": 0.9856,
+      "cv_accuracy": 0.9474,
+      "acc_multi_koi_stars": 0.943,
+      "acc_single_koi_stars": 0.9486
+    },
+    {
+      "setup": "retuned_hgb_44_no_stellar",
+      "split": "random",
+      "n_features": 38,
+      "cv_auc": 0.986,
+      "cv_accuracy": 0.947,
+      "acc_multi_koi_stars": 0.948,
+      "acc_single_koi_stars": 0.9467
+    },
+    {
+      "setup": "retuned_hgb_44_no_stellar",
+      "split": "group_kepid",
+      "n_features": 38,
+      "cv_auc": 0.9855,
+      "cv_accuracy": 0.9464,
+      "acc_multi_koi_stars": 0.9461,
+      "acc_single_koi_stars": 0.9464
+    }
+  ]
+}

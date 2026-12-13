@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-12-13T06:45:09.813Z",
+        "reason": "user pinned the Reflect design (getdesign.md 'Reflect', violet-on-ink world) in their request"
+      }
+    ]
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T07:02:34.800982+00:00",
+  "title": "Design System: Kepler Planet Explorer",
+  "extensions": {
+    "colorMeta": {
+      "error": {
+        "role": "error",
+        "displayName": "Signal Amber",
+        "canonical": "oklch(85% 0.12 65)",
+        "tonalRamp": [
+          "oklch(15% 0.048 65)",
+          "oklch(25% 0.084 65)",
+          "oklch(35% 0.108 65)",
+          "oklch(45% 0.12 65)",
+          "oklch(55% 0.12 65)",
+          "oklch(65% 0.108 65)",
+          "oklch(80% 0.072 65)",
+          "oklch(95% 0.03 65)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Violet",
+        "canonical": "oklch(10% 0.05 285)",
+        "tonalRamp": [
+          "oklch(15% 0.024 285)",
+          "oklch(25% 0.042 285)",
+          "oklch(35% 0.054 285)",
+          "oklch(45% 0.06 285)",
+          "oklch(55% 0.06 285)",
+          "oklch(65% 0.054 285)",
+          "oklch(80% 0.036 285)",
+          "oklch(95% 0.015 285)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "Raised Ink",
+        "canonical": "oklch(14% 0.06 288)",
+        "tonalRamp": [
+          "oklch(15% 0.024 288)",
+          "oklch(25% 0.042 288)",
+          "oklch(35% 0.054 288)",
+          "oklch(45% 0.06 288)",
+          "oklch(55% 0.06 288)",
+          "oklch(65% 0.054 288)",
+          "oklch(80% 0.036 288)",
+          "oklch(95% 0.015 288)"
+        ]
+      },
+      "eclipse-ink": {
+        "role": "neutral",
+        "displayName": "Eclipse Ink",
+        "canonical": "oklch(12% 0.05 285)",
+        "tonalRamp": [
+          "oklch(15% 0.024 285)",
+          "oklch(25% 0.042 285)",
+          "oklch(35% 0.054 285)",
+          "oklch(45% 0.06 285)",
+          "oklch(55% 0.06 285)",
+          "oklch(65% 0.054 285)",
+          "oklch(80% 0.036 285)",
+          "oklch(95% 0.015 285)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Lavender",
+        "canonical": "oklch(95% 0.02 290)",
+        "tonalRamp": [
+          "oklch(15% 0.012 290)",
+          "oklch(25% 0.021 290)",
+          "oklch(35% 0.027 290)",
+          "oklch(45% 0.03 290)",
+          "oklch(55% 0.03 290)",
+          "oklch(65% 0.027 290)",
+          "oklch(80% 0.018 290)",
+          "oklch(95% 0.007 290)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Lavender 64%",
+        "canonical": "rgba(239, 237, 253, 0.64)",
+        "tonalRamp": [
+          "oklch(15% 0.012 290)",
+          "oklch(25% 0.021 290)",
+          "oklch(35% 0.027 290)",
+          "oklch(45% 0.03 290)",
+          "oklch(55% 0.03 290)",
+          "oklch(65% 0.027 290)",
+          "oklch(80% 0.018 290)",
+          "oklch(95% 0.007 290)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(255, 255, 255, 0.07)",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(25% 0.0 0)",
+          "oklch(35% 0.0 0)",
+          "oklch(45% 0.0 0)",
+          "oklch(55% 0.0 0)",
+          "oklch(65% 0.0 0)",
+          "oklch(80% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "rgba(255, 255, 255, 0.12)",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(25% 0.0 0)",
+          "oklch(35% 0.0 0)",
+          "oklch(45% 0.0 0)",
+          "oklch(55% 0.0 0)",
+          "oklch(65% 0.0 0)",
+          "oklch(80% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Glass",
+        "canonical": "rgba(255, 255, 255, 0.02)",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(25% 0.0 0)",
+          "oklch(35% 0.0 0)",
+          "oklch(45% 0.0 0)",
+          "oklch(55% 0.0 0)",
+          "oklch(65% 0.0 0)",
+          "oklch(80% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "violet": {
+        "role": "primary",
+        "displayName": "Aurora Violet",
+        "canonical": "oklch(59% 0.23 287)",
+        "tonalRamp": [
+          "oklch(15% 0.092 287)",
+          "oklch(25% 0.161 287)",
+          "oklch(35% 0.207 287)",
+          "oklch(45% 0.23 287)",
+          "oklch(55% 0.23 287)",
+          "oklch(65% 0.207 287)",
+          "oklch(80% 0.138 287)",
+          "oklch(95% 0.058 287)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "violet-soft": {
+        "role": "primary",
+        "displayName": "Soft Violet",
+        "canonical": "oklch(72% 0.15 290)",
+        "tonalRamp": [
+          "oklch(15% 0.06 290)",
+          "oklch(25% 0.105 290)",
+          "oklch(35% 0.135 290)",
+          "oklch(45% 0.15 290)",
+          "oklch(55% 0.15 290)",
+          "oklch(65% 0.135 290)",
+          "oklch(80% 0.09 290)",
+          "oklch(95% 0.037 290)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "confirmed": {
+        "role": "secondary",
+        "displayName": "Pale Lavender",
+        "canonical": "oklch(88% 0.06 292)",
+        "tonalRamp": [
+          "oklch(15% 0.024 292)",
+          "oklch(25% 0.042 292)",
+          "oklch(35% 0.054 292)",
+          "oklch(45% 0.06 292)",
+          "oklch(55% 0.06 292)",
+          "oklch(65% 0.054 292)",
+          "oklch(80% 0.036 292)",
+          "oklch(95% 0.015 292)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "false-pos": {
+        "role": "secondary",
+        "displayName": "Dim Slate Violet",
+        "canonical": "oklch(45% 0.06 295)",
+        "tonalRamp": [
+          "oklch(15% 0.024 295)",
+          "oklch(25% 0.042 295)",
+          "oklch(35% 0.054 295)",
+          "oklch(45% 0.06 295)",
+          "oklch(55% 0.06 295)",
+          "oklch(65% 0.054 295)",
+          "oklch(80% 0.036 295)",
+          "oklch(95% 0.015 295)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "cand-low": {
+        "role": "secondary",
+        "displayName": "Candidate Blue-Violet",
+        "canonical": "oklch(46% 0.19 284)",
+        "tonalRamp": [
+          "oklch(15% 0.076 284)",
+          "oklch(25% 0.133 284)",
+          "oklch(35% 0.171 284)",
+          "oklch(45% 0.19 284)",
+          "oklch(55% 0.19 284)",
+          "oklch(65% 0.171 284)",
+          "oklch(80% 0.114 284)",
+          "oklch(95% 0.048 284)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "cand-mid": {
+        "role": "secondary",
+        "displayName": "Candidate Violet",
+        "canonical": "oklch(61% 0.22 293)",
+        "tonalRamp": [
+          "oklch(15% 0.088 293)",
+          "oklch(25% 0.154 293)",
+          "oklch(35% 0.198 293)",
+          "oklch(45% 0.22 293)",
+          "oklch(55% 0.22 293)",
+          "oklch(65% 0.198 293)",
+          "oklch(80% 0.132 293)",
+          "oklch(95% 0.055 293)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "cand-rose": {
+        "role": "secondary",
+        "displayName": "Candidate Orchid Rose",
+        "canonical": "oklch(65% 0.2 330)",
+        "tonalRamp": [
+          "oklch(15% 0.08 330)",
+          "oklch(25% 0.14 330)",
+          "oklch(35% 0.18 330)",
+          "oklch(45% 0.2 330)",
+          "oklch(55% 0.2 330)",
+          "oklch(65% 0.18 330)",
+          "oklch(80% 0.12 330)",
+          "oklch(95% 0.05 330)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "cand-high": {
+        "role": "secondary",
+        "displayName": "Candidate Pink",
+        "canonical": "oklch(78% 0.16 345)",
+        "tonalRamp": [
+          "oklch(15% 0.064 345)",
+          "oklch(25% 0.112 345)",
+          "oklch(35% 0.144 345)",
+          "oklch(45% 0.16 345)",
+          "oklch(55% 0.16 345)",
+          "oklch(65% 0.144 345)",
+          "oklch(80% 0.096 345)",
+          "oklch(95% 0.04 345)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      },
+      "candidate-solid": {
+        "role": "secondary",
+        "displayName": "Candidate Orchid",
+        "canonical": "oklch(72% 0.18 305)",
+        "tonalRamp": [
+          "oklch(15% 0.072 305)",
+          "oklch(25% 0.126 305)",
+          "oklch(35% 0.162 305)",
+          "oklch(45% 0.18 305)",
+          "oklch(55% 0.18 305)",
+          "oklch(65% 0.162 305)",
+          "oklch(80% 0.108 305)",
+          "oklch(95% 0.045 305)"
+        ],
+        "note": "Hex in frontmatter is the source of truth; OKLCH is an approximation for the ramp."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title only; 34px under 980px; balanced wrap."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Window bar headings and the open system's name."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Lede under the title, max 64ch, in text-2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text; tabular numerals inherited everywhere."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Layer toggle rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pills, counts, slider label, notes, table cells, meta, footer, Plotly axis titles and hover labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Slider end labels and Plotly tick labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window-float",
+        "value": "0 24px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04)",
+        "purpose": "Every framed window."
+      },
+      {
+        "name": "pill-inner-glow",
+        "value": "inset 0 -7px 11px rgba(164,143,255,0.12)",
+        "purpose": "Status pills."
+      },
+      {
+        "name": "switch-on-glow",
+        "value": "inset 0 -4px 8px rgba(164,143,255,0.35)",
+        "purpose": "Toggle track when on."
+      },
+      {
+        "name": "thumb-halo",
+        "value": "0 0 0 4px rgba(124,92,255,0.35), 0 2px 6px rgba(0,0,0,0.5)",
+        "purpose": "Range slider thumb."
+      },
+      {
+        "name": "aurora",
+        "value": "radial-gradient(60rem 26rem at 30% -8rem, rgba(124,92,255,0.22), transparent 70%)",
+        "purpose": "Page background wash, once, at the top (a background, not a box-shadow)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every CSS transition (row hover 0.2s, switch 0.25s)."
+      },
+      {
+        "name": "system-open",
+        "value": "1100ms, 1 - 2^(-10t)",
+        "purpose": "Eclipse orb ignites and orbits expand; innermost orbit loops in 4s, others at real period ratios; orbit radius (30 + 76*sqrt(a/aMax))*u, u = H/250, keeps the outer planet inside the 16:10 canvas. Static under prefers-reduced-motion."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid #a48fff; outline-offset: 2px; border-radius: 6px",
+      "purpose": "Global :focus-visible."
+    },
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "980px",
+        "purpose": "Single minmax(0,1fr) column, 16px gutters, 12x14px bars, 34px title, 62vh plot, confirmed marks 4px/0.6, plot drag off."
+      }
+    ],
+    "fonts": {
+      "Geist": {
+        "source": "docs/fonts/geist-latin.woff2",
+        "weights": "100 900",
+        "note": "Substitutes for Reflect's proprietary AeonikPro."
+      }
+    },
+    "provenance": "User-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand because the getdesign.md Reflect DESIGN.md is paywalled. Values derived from the shipped docs/index.html."
+  },
+  "components": [
+    {
+      "name": "Window",
+      "kind": "card",
+      "refersTo": "window",
+      "description": "Hairline glass frame for every content region, with a title bar and optional pill.",
+      "html": "<section class=\"ds-window\"><div class=\"ds-bar\"><h2>Orbital period × planet radius</h2><span class=\"ds-pill\">9,201 shown</span></div><div class=\"ds-body\">Content</div></section>",
+      "css": ".ds-window { font-family: Geist, system-ui, sans-serif; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; box-shadow: 0 24px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04); color: #efedfd; } .ds-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); } .ds-bar h2 { margin: 0; font-size: 16px; font-weight: 500; } .ds-body { padding: 18px; color: rgba(239,237,253,0.64); font-size: 13px; } .ds-pill { color: rgba(239,237,253,0.64); font-size: 13px; padding: 3px 11px; border-radius: 32px; border: 1px solid rgba(255,255,255,0.07); box-shadow: inset 0 -7px 11px rgba(164,143,255,0.12); }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Quiet readout in a window bar.",
+      "html": "<span class=\"ds-pill\">9,201 shown</span>",
+      "css": ".ds-pill { font-family: Geist, system-ui, sans-serif; display: inline-block; color: rgba(239,237,253,0.64); font-size: 13px; padding: 3px 11px; border-radius: 32px; border: 1px solid rgba(255,255,255,0.07); box-shadow: inset 0 -7px 11px rgba(164,143,255,0.12); background: #030014; }"
+    },
+    {
+      "name": "Layer Toggle Row",
+      "kind": "button",
+      "refersTo": "layer-row",
+      "description": "Legend row that is also the filter: swatch, name, count, switch; aria-pressed state.",
+      "html": "<div style=\"background:#030014;padding:8px;width:340px\"><button class=\"ds-layer\" aria-pressed=\"true\"><span class=\"ds-sw\" style=\"background:#d9d2ff\"></span><span class=\"ds-name\">Confirmed planets</span><span class=\"ds-count\">2,746</span><span class=\"ds-switch\"></span></button><button class=\"ds-layer\" aria-pressed=\"false\"><span class=\"ds-sw\" style=\"background:#5a5379\"></span><span class=\"ds-name\">False positives</span><span class=\"ds-count\">4,582</span><span class=\"ds-switch\"></span></button></div>",
+      "css": ".ds-layer { font-family: Geist, system-ui, sans-serif; width: 100%; display: grid; grid-template-columns: 14px 1fr auto 30px; gap: 12px; align-items: center; padding: 10px; border: 0; border-radius: 10px; background: none; color: #efedfd; font-size: 14px; text-align: left; cursor: pointer; font-feature-settings: 'tnum'; transition: background 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-layer:hover { background: rgba(255,255,255,0.035); } .ds-layer:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; border-radius: 6px; } .ds-count { color: rgba(239,237,253,0.64); font-size: 13px; } .ds-sw { width: 10px; height: 10px; border-radius: 50%; justify-self: center; } .ds-switch { width: 30px; height: 18px; border-radius: 9px; background: rgba(255,255,255,0.08); position: relative; transition: background 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: rgba(239,237,253,0.64); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), background 0.25s; } .ds-layer[aria-pressed='true'] .ds-switch { background: #7c5cff; box-shadow: inset 0 -4px 8px rgba(164,143,255,0.35); } .ds-layer[aria-pressed='true'] .ds-switch::after { transform: translateX(12px); background: #fff; } .ds-layer[aria-pressed='false'] .ds-name, .ds-layer[aria-pressed='false'] .ds-sw { opacity: 0.4; }"
+    },
+    {
+      "name": "Find Field",
+      "kind": "input",
+      "refersTo": "find-field",
+      "description": "Search field in the plot title bar; violet focus ring, amber error state with a full-width message row.",
+      "html": "<div class=\"ds-findwrap\"><form class=\"ds-find\" role=\"search\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"4.75\"/><path d=\"m10.5 10.5 3.25 3.25\"/></svg><input type=\"search\" aria-label=\"Find a planet or star\" placeholder=\"Find a KOI or star, e.g. K00351\"></form><form class=\"ds-find\" data-error role=\"search\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"4.75\"/><path d=\"m10.5 10.5 3.25 3.25\"/></svg><input type=\"search\" aria-label=\"Find a planet or star\" value=\"K99999\"></form><p class=\"ds-find-msg\" role=\"status\">Nothing matches “K99999”. Try a KOI number like K00351.</p></div>",
+      "css": ".ds-findwrap { font-family: Geist, system-ui, sans-serif; background: #030014; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; } .ds-find { position: relative; } .ds-find svg { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: rgba(239,237,253,0.64); pointer-events: none; } .ds-find input { width: 250px; font: inherit; font-size: 13px; color: #efedfd; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; padding: 6px 10px 6px 31px; transition: border-color 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-find input::placeholder { color: rgba(239,237,253,0.64); } .ds-find input:focus-visible { outline: none; border-color: #a48fff; box-shadow: 0 0 0 3px rgba(124,92,255,0.25); } .ds-find[data-error] input { border-color: #ffbe76; } .ds-find-msg { margin: 0; font-size: 13px; color: #ffbe76; }"
+    },
+    {
+      "name": "Probability Slider",
+      "kind": "input",
+      "refersTo": "slider",
+      "description": "Range input whose track is the candidate ramp, doubling as the colour key.",
+      "html": "<div class=\"ds-thr\"><label><span>Hide candidates below</span><output>0%</output></label><input class=\"ds-range\" type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.3\"><div class=\"ds-scale\"><span>Unlike known planets</span><span>Like known planets</span></div></div>",
+      "css": ".ds-thr { font-family: Geist, system-ui, sans-serif; background: #030014; padding: 18px; width: 340px; } .ds-thr label { display: flex; justify-content: space-between; font-size: 13px; color: rgba(239,237,253,0.64); margin-bottom: 10px; } .ds-thr output { color: #efedfd; } .ds-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 6px 0; background: linear-gradient(90deg, #5641c4, #8b5cf6 55%, #d65fd0 80%, #ff8fd8); } .ds-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 4px rgba(124,92,255,0.35), 0 2px 6px rgba(0,0,0,0.5); cursor: pointer; } .ds-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 4px rgba(124,92,255,0.35); cursor: pointer; } .ds-range:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; } .ds-scale { display: flex; justify-content: space-between; font-size: 12px; color: rgba(239,237,253,0.64); }"
+    },
+    {
+      "name": "Link",
+      "kind": "nav",
+      "refersTo": "link",
+      "description": "Soft violet text link with a faint offset underline.",
+      "html": "<p class=\"ds-foot\">Model, code and caveats: <a class=\"ds-link\" href=\"#\">kepler-exoplanet-classification</a>.</p>",
+      "css": ".ds-foot { font-family: Geist, system-ui, sans-serif; background: #030014; padding: 12px; font-size: 13px; color: rgba(239,237,253,0.64); } .ds-link { color: #a48fff; text-underline-offset: 3px; text-decoration-color: rgba(164,143,255,0.4); } .ds-link:hover { text-decoration-color: currentColor; } .ds-link:focus-visible { outline: 2px solid #a48fff; outline-offset: 2px; border-radius: 6px; }"
+    },
+    {
+      "name": "System Table",
+      "kind": "custom",
+      "refersTo": "data-table",
+      "description": "Compact table of a star system's objects: status dot before the name (word visually hidden), right-aligned numbers.",
+      "html": "<table class=\"ds-table\"><tr><th>Object</th><th>Orbit (days)</th><th>Radius</th><th>Model guess</th></tr><tr><td class=\"ds-st\" style=\"--c:#d9d2ff\" title=\"Confirmed\">K00351.06<span class=\"ds-sr\"> Confirmed</span></td><td>7.01</td><td>1.29×</td><td>–</td></tr><tr><td class=\"ds-st\" style=\"--c:#c084fc\" title=\"Candidate\">K00351.08<span class=\"ds-sr\"> Candidate</span></td><td>10.91</td><td>1.12×</td><td>71%</td></tr></table>",
+      "css": ".ds-table { font-family: Geist, system-ui, sans-serif; width: 340px; border-collapse: collapse; font-size: 13px; color: #efedfd; background: #030014; font-feature-settings: 'tnum'; white-space: nowrap; } .ds-table th { background: #0b0624; text-align: left; font-weight: 400; color: rgba(239,237,253,0.64); padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.12); } .ds-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.07); } .ds-table td:nth-child(n+2), .ds-table th:nth-child(n+2) { text-align: right; } .ds-st::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--c); vertical-align: 1px; } .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }"
+    },
+    {
+      "name": "Eclipse Orb",
+      "kind": "custom",
+      "refersTo": "orbit-canvas",
+      "description": "Static rendering of the at-rest orbit canvas: a dark disc with a lavender rim inside a violet halo (the live version is canvas-drawn and ignites into the star).",
+      "html": "<div class=\"ds-sky\"><div class=\"ds-orb\"></div></div>",
+      "css": ".ds-sky { width: 320px; aspect-ratio: 16 / 10; border-radius: 12px; background: radial-gradient(circle at 50% 50%, rgba(164,143,255,0.5) 14%, rgba(124,92,255,0.22) 30%, rgba(124,92,255,0) 50%), #05011a; display: grid; place-items: center; } .ds-orb { width: 30%; aspect-ratio: 1; border-radius: 50%; background: #05011a; border: 1.5px solid rgba(225,215,255,0.95); box-shadow: 0 0 18px #a48fff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night-Sky Instrument",
+    "overview": "This is the user-pinned Reflect look (reflect.app, via getdesign.md), interpreted by hand: the getdesign.md Reflect DESIGN.md is paywalled, so every value here was derived from the shipped `docs/index.html`, not copied from Reflect's spec. Geist (self-hosted, variable 100–900) substitutes for Reflect's proprietary AeonikPro. The world is a deep ink-violet sky with a single soft violet aurora at the top, lavender text, and hairline-framed app windows that hold the data without competing with it.\n\nThe data is the light source. Points on the scatter are the brightest things on the page; chrome is near-invisible (2% white fills, 7% white hairlines). Violet is the one interactive colour, and its glow is internal: inset shadows on pills and switches, a halo around the eclipse orb, never a coloured slab. Density is moderate and instrument-like: a wide framed plot, a narrow right rail of controls, tabular numerals everywhere.\n\nMotion is calm and single-eased (`cubic-bezier(0.16, 1, 0.3, 1)`): toggles slide, rows tint, and the signature moment is the eclipse orb igniting into a temperature-tinted star while orbits expand out of it. Reduced motion shows the static system.",
+    "keyCharacteristics": [
+      "Dark-only (`color-scheme: dark`) ink-violet ground with one radial aurora.",
+      "Hairline-framed, near-transparent app windows with a soft drop and a 4% inset top highlight.",
+      "One violet accent for interaction; a violet-to-magenta ramp reserved for model-estimated candidates.",
+      "Geist 500 for headings, Geist 400 for everything else, tabular numerals throughout.",
+      "The legend is the filter: toggle rows and a gradient slider, no chart legend or colorbar."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Violet means \"on\" or \"interactive\". It never encodes data and never fills a panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ramp Is the Model Rule",
+        "body": "The violet-to-pink ramp appears only where the model's candidate probability is being shown (scatter, slider, candidate swatch). Confirmed and false-positive marks never use it, and it is always paired with copy saying it is a model guess.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Only 400 and 500. Emphasis comes from colour (`text` vs `text-2`) and size, not bold.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-feature-settings: \"tnum\"` is set on body and inherited everywhere; every count, percentage and measurement aligns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Light Comes From Inside Rule",
+        "body": "Violet glows are inset or emitted by data; no element gets an outer coloured shadow except the orb and planets on the orbit canvas.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep windows as glass: `panel` fill, 1px `line` border, 16px radius, Window float shadow.",
+      "Do reserve `violet` for on/interactive states and `violet-soft` for links, focus and glows.",
+      "Do use the candidate ramp only for model probability, and always say near it that it is a model guess.",
+      "Do make the legend the filter: toggle rows with counts, not a chart legend.",
+      "Do set every number in tabular Geist and right-align numeric table columns.",
+      "Do pair every status dot with the status word (visually hidden text or title) so colour is never the only signal.",
+      "Do draw confirmed marks last, above candidates and false positives.",
+      "Do ease every transition with `cubic-bezier(0.16, 1, 0.3, 1)` and honour `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't add opaque grey panels or raise window fill above 2% white; that is the stock dark dashboard this world refuses.",
+      "Don't show Plotly's default legend or a colorbar.",
+      "Don't use weights other than 400 and 500.",
+      "Don't give UI elements outer coloured glows; glow belongs inside controls and to the orb and planets.",
+      "Don't colour confirmed or false-positive marks from the candidate ramp."
+    ]
+  }
+}
