@@ -378,24 +378,90 @@ function renderPanel() {
         <input type="range" id="pMin" min="0" max="1" step="0.05" value="${pMin}">
         <div class="scale"><span>Unlike known planets</span><span>Like known planets</span></div>
       </div>
-      <p class="note">Candidate colour is this project's model estimate of how closely each one resembles confirmed planets. It is a guess, not a discovery. A star takes the colour of its most planet-like object.</p>`;
+      <p class="note">Candidate colour is this project's model estimate of how closely each one resembles confirmed planets. It is a guess, not a discovery. A star takes the colour of its most planet-like object.</p>
+      ${preview ? previewCard(preview.star) : ""}`;
+    if (preview) {
+      $("visit3d").onclick = () => { const id = preview.star.kepid; closeCharts(); openSystem(id); };
+      const card = $("previewCard"); body.scrollTop = card.offsetTop - 12;
+    }
     for (const b of body.querySelectorAll(".layer")) b.onclick = () => { show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute("aria-pressed", show[b.dataset.k]); filtersChanged(); };
     $("pMin").oninput = e => { pMin = +e.target.value; $("pOut").value = pct(pMin); filtersChanged(); };
   } else {
-    const s = system.star, r0 = s.rows[0], teff = D.koi_steff[r0], ps = system.planets, hasGuess = ps.some(q => q.p != null);
+    const s = system.star, r0 = s.rows[0], teff = D.koi_steff[r0], ps = system.planets;
     $("pTitle").textContent = `Star KIC ${s.kepid}`;
     $("pSub").textContent = `${ps.length} object${ps.length > 1 ? "s" : ""} · ${teff ? teff.toLocaleString("en") + " K surface" : "temperature unknown"}`;
     body.innerHTML = `
-      <p><strong>${s.ly != null ? `About ${fmtLy(s.ly)} light-years from Earth` : "Distance unknown"}</strong>${s.ly != null ? ` (± ${fmtLy(D.dist_err_pc[r0] * LY_PER_PC)})` : ""} · RA ${D.ra[r0].toFixed(2)}°, Dec +${D.dec[r0].toFixed(2)}°, in the Cygnus–Lyra field.</p>
-      <div class="rows"><table>
-        <tr><th>Object</th><th>Orbit (days)</th><th>Radius</th>${hasGuess ? "<th>Model guess</th>" : ""}</tr>
-        ${ps.map(q => `<tr><td class="status" style="--c:${STATUS[q.d][1]}" title="${STATUS[q.d][0]}">${D.kepoi_name[q.i]}<span class="sr">, ${STATUS[q.d][0]}</span></td><td>${q.P.toFixed(2)}</td><td>${q.R.toFixed(2)}× Earth</td>${hasGuess ? `<td>${q.p != null ? pct(q.p) : "–"}</td>` : ""}</tr>`).join("")}
-      </table></div>
+      <p>${whereLine(s)}</p>
+      ${planetTable(ps)}
       <p class="note">Orbits are circles at their real period ratios; the innermost takes 6 seconds. Distances from the star and sizes are compressed to fit, not to scale.</p>
       <button class="ghost" type="button" id="backField">← Back to the Kepler field</button>`;
     $("backField").onclick = () => goField(0);
   }
 }
+// shared by the 3D system panel and the charts selection card
+function whereLine(s) {
+  const r0 = s.rows[0];
+  return `<strong>${s.ly != null ? `About ${fmtLy(s.ly)} light-years from Earth` : "Distance unknown"}</strong>${s.ly != null ? ` (± ${fmtLy(D.dist_err_pc[r0] * LY_PER_PC)})` : ""} · RA ${D.ra[r0].toFixed(2)}°, Dec +${D.dec[r0].toFixed(2)}°, in the Cygnus–Lyra field.`;
+}
+function planetTable(ps) {
+  const hasGuess = ps.some(q => q.p != null);
+  return `<div class="rows"><table>
+    <tr><th>Object</th><th>Orbit (d)</th><th>Radius</th>${hasGuess ? "<th>Model guess</th>" : ""}</tr>
+    ${ps.map(q => `<tr><td class="status" style="--c:${STATUS[q.d][1]}" title="${STATUS[q.d][0]}">${D.kepoi_name[q.i]}<span class="sr">, ${STATUS[q.d][0]}</span></td><td>${q.P.toFixed(2)}</td><td title="${q.R.toFixed(2)} times Earth's radius">${q.R.toFixed(2)} R⊕</td>${hasGuess ? `<td>${q.p != null ? pct(q.p) : "–"}</td>` : ""}</tr>`).join("")}
+  </table></div>`;
+}
+const planetsOf = star => star.rows.map(i => ({
+  i, P: D.koi_period[i], R: D.koi_prad[i], d: D.koi_disposition[i], p: D.p_confirmed_like[i],
+  a: D.koi_sma[i] ?? Math.cbrt((D.koi_period[i] / 365.25) ** 2),
+})).sort((x, y) => x.P - y.P);
+function previewCard(star) {
+  const teff = D.koi_steff[star.rows[0]];
+  return `<section class="card" id="previewCard" aria-label="Selected star">
+    <h3>Star KIC ${star.kepid}</h3>
+    <p class="sub">${star.rows.length} object${star.rows.length > 1 ? "s" : ""} · ${teff ? teff.toLocaleString("en") + " K surface" : "temperature unknown"}</p>
+    <canvas id="orbitPreview" aria-label="Animated orbits of the selected star system"></canvas>
+    <p>${whereLine(star)}</p>
+    ${planetTable(preview.planets)}
+    <button class="primary" type="button" id="visit3d">Visit in 3D →</button>
+  </section>`;
+}
+
+// ---------- charts selection: a 2D orbit preview drawn in the panel ----------
+let preview = null;
+function selectFromChart(kepid) {
+  const star = starByKepid.get(kepid);
+  if (!star) return;
+  if (level !== "field") placeField();
+  preview = { star, planets: planetsOf(star), t0: performance.now() };
+  $("charts").classList.add("has-sel");
+  renderPanel(); charts.redraw();
+}
+function drawPreview(t) {
+  const cv = preview && document.getElementById("orbitPreview");
+  if (!cv || !cv.clientWidth) return;
+  const W = Math.round(cv.clientWidth * devicePixelRatio), H = Math.round(W * 10 / 16);
+  if (cv.width !== W) { cv.width = W; cv.height = H; }
+  const g = cv.getContext("2d"), c = W / 2, cy = H / 2, u = H / 250, ps = preview.planets;
+  g.clearRect(0, 0, W, H);
+  const halo = g.createRadialGradient(c, cy, 0, c, cy, 130 * u);
+  halo.addColorStop(0, "rgba(164,143,255,0.42)"); halo.addColorStop(0.35, "rgba(124,92,255,0.16)"); halo.addColorStop(1, "rgba(124,92,255,0)");
+  g.fillStyle = halo; g.fillRect(0, 0, W, H);
+  const core = g.createRadialGradient(c, cy, 0, c, cy, 20 * u);
+  core.addColorStop(0, "#ffffff"); core.addColorStop(0.45, starTint(D.koi_steff[preview.star.rows[0]])); core.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = core; g.beginPath(); g.arc(c, cy, 20 * u, 0, 7); g.fill();
+  const open = reduceMotion ? 1 : 1 - Math.pow(2, -10 * Math.min(1, Math.max(0, t - preview.t0) / 1100));
+  const aMax = Math.max(...ps.map(q => q.a)), pIn = ps[0].P;
+  ps.forEach((q, n) => {
+    const r = (30 + 76 * Math.sqrt(q.a / aMax)) * u * open;   // compressed so close-in orbits stay visible
+    g.strokeStyle = "rgba(255,255,255,0.09)"; g.lineWidth = u; g.beginPath(); g.arc(c, cy, r, 0, 7); g.stroke();
+    const ang = (reduceMotion ? 0 : (t / 4000) * 2 * Math.PI * (pIn / q.P)) - Math.PI / 2 + n * 2.1;
+    const col = q.d === "K" ? "#" + candColor(q.p ?? 0).getHexString() : STATUS[q.d][1];
+    g.shadowColor = col; g.shadowBlur = q.d === "F" ? 0 : 10 * u;
+    g.fillStyle = col; g.beginPath(); g.arc(c + r * Math.cos(ang), cy + r * Math.sin(ang), (2.5 + 1.8 * Math.sqrt(Math.min(q.R, 20))) * u, 0, 7); g.fill();
+    g.shadowBlur = 0;
+  });
+}
+
 function filtersChanged() { restyleStars(); updateFieldSub(); charts.redraw(); }
 function updateFieldSub() { if (level === "field") $("pSub").textContent = `${stars.filter(s => s.visible).length.toLocaleString("en")} of ${stars.length.toLocaleString("en")} stars shown`; }
 for (const b of document.querySelectorAll(".crumbs button")) b.onclick = () => {
@@ -408,14 +474,18 @@ addEventListener("keydown", e => {
   if (level === "system") goField(0); else if (level === "field") goSolar(0); else if (level === "solar") goGalaxy();
 });
 
-// ---------- charts (shared filters; picking a dot flies the map to that star) ----------
+// ---------- charts (shared filters; picking a dot shows that star in the panel) ----------
 let charts = { open: false, redraw() {}, show() {}, hide() {} };
 const chartsBtn = $("chartsBtn");
 function openCharts() {
   if (level === "galaxy" || level === "solar") { placeField(); renderPanel(); }
   charts.show(); chartsBtn.setAttribute("aria-pressed", "true"); tip.hidden = true;
 }
-function closeCharts() { charts.hide(); chartsBtn.setAttribute("aria-pressed", "false"); }
+function closeCharts() {
+  charts.hide(); chartsBtn.setAttribute("aria-pressed", "false");
+  $("charts").classList.remove("has-sel");
+  if (preview) { preview = null; if (level === "field") renderPanel(); }
+}
 chartsBtn.onclick = () => charts.open ? closeCharts() : openCharts();
 $("chartsClose").onclick = closeCharts;
 
@@ -566,6 +636,7 @@ function frame(t) {
   camera.near = Math.max(1e-4, dist / 2000); camera.far = Math.max(2000, dist * 40 + 500000); camera.updateProjectionMatrix();
   if (system && scene === systemScene) placePlanets(t);
   placeLabels();
+  drawPreview(t);
   renderer.render(scene, camera);
 }
 
@@ -574,7 +645,7 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
   D = d;
   for (const k of "CKF") counts[k] = D.koi_disposition.filter(x => x === k).length;
   buildStars();
-  charts = createCharts({ D, STATUS, filters, onPick: id => { closeCharts(); openSystem(id); }, selectedRows: () => level === "system" ? system.star.rows : [] });
+  charts = createCharts({ D, STATUS, filters, onPick: selectFromChart, selectedRows: () => preview ? preview.star.rows : level === "system" ? system.star.rows : [] });
   const m = location.hash.match(/kic=(\d+)/);
   if (m && starByKepid.has(+m[1])) openSystem(+m[1], { fly: false });
   else if (location.hash === "#solar") goSolar(0);

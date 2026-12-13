@@ -4,3 +4,4 @@ kepler_cumulative_with_leakage.csv
 __pycache__/
 .venv/
 kepler_positions.csv
+.impeccable/

@@ -30,13 +30,13 @@ NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오�
 
 ![우주 지도 속 행성계](docs/screenshots/space-system.jpg)
 
-**Charts**(위쪽 버튼)는 같은 천체를 지도 위에 그래프로 보여줍니다. 필터는 지도와 공유하고, 점을 클릭하면 그 별로 날아갑니다.
+**Charts**(위쪽 버튼)는 같은 천체를 지도 위에 그래프로 보여주며, 필터는 지도와 공유합니다.
 
 **탐색기**: KOI 9,201개를 궤도 주기 × 행성 반지름으로 표시합니다. 후보는 모델 확률에 따라 색이 달라지고, 범례가 곧 필터입니다.
 
 ![탐색기](docs/screenshots/explorer.png)
 
-**행성계 보기**: 점을 클릭하거나 `K00750`처럼 검색하면 그 별의 행성계가 열립니다. 궤도는 실제 주기 비율로 돌고, 별은 표면 온도에 따른 색으로 그려집니다.
+**행성계 보기**: 점을 클릭하면 오른쪽 아래 패널에 그 별의 행성계가 나타납니다. 궤도는 실제 주기 비율로 돌고, 별은 표면 온도에 따른 색으로 그려집니다. **Visit in 3D**를 누르면 3D 지도가 그 별로 날아갑니다.
 
 ![행성계 보기](docs/screenshots/system.png)
 
@@ -44,9 +44,6 @@ NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오�
 
 ![하늘 지도](docs/screenshots/sky.jpg)
 
-**지구 기준 3D**: 각 별을 방향과 지구로부터의 거리로 배치했습니다. Kepler는 은하의 좁은 원뿔 하나만 계속 바라봤고, 별 대부분은 약 5,000광년 안에 있습니다. 선은 열린 행성계를 가리킵니다(여기서는 Kepler-90, 약 2,640 ± 390광년).
-
-![지구 기준 3D](docs/screenshots/3d.jpg)
 
 ## What the three labels mean
 
@@ -151,7 +148,7 @@ kepler-exoplanet-classification/
     ├── explorer.html                이전 차트 주소 → index.html#charts 로 이동
     ├── data.json                    KOI 9,201개의 주기·반지름·모델 확률·하늘 좌표·거리
     ├── fonts/geist-latin.woff2      자체 호스팅 Geist 폰트
-    └── screenshots/                 README 스크린샷 (8)
+    └── screenshots/                 README 스크린샷 (7)
 ```
 
 ## Running
@@ -187,7 +184,7 @@ node check_site.js && node check_geo.mjs # 자체 점검
 - 기본 특징에 들어 있는 `koi_time0bk`(통과 시각 기준점)는 물리량보다 관측 시기를 일부 반영할 수 있습니다.
 - 우주 지도의 은하는 발표된 막대·나선팔 모양을 바탕으로 한 설명용 모델이며(태양은 중심에서 26,700광년), 데이터로 배치한 것은 Kepler 별뿐입니다.
 - 태양계 위치는 JPL 근사 궤도 요소를 쓰며 1800–2050년 사이에 1도 미만의 오차로 맞습니다. 소행성대·카이퍼 벨트·오르트 구름은 알려진 범위를 바탕으로 한 모델입니다.
-- 탐색기의 거리는 Gaia 시차가 아니라 Kepler DR25 항성 테이블의 등시선 적합값(Mathur et al. 2017)이며, 오차 중앙값이 약 ±22%입니다. 적합 거리가 0이거나 10,000 pc를 넘는 별 30개는 거리 미상으로 처리했고, 3D 보기에서는 16,000광년보다 먼 별(1% 미만)을 뺐습니다.
+- 탐색기의 거리는 Gaia 시차가 아니라 Kepler DR25 항성 테이블의 등시선 적합값(Mathur et al. 2017)이며, 오차 중앙값이 약 ±22%입니다. 적합 거리가 0이거나 10,000 pc를 넘는 별 30개는 거리 미상으로 처리했습니다.
 
 ## Data source
 

@@ -30,13 +30,13 @@ The journey runs **Milky Way › Solar System › Kepler field › star system**
 
 ![A star system in the space map](docs/screenshots/space-system.jpg)
 
-**Charts** (button at the top) plots the same objects over the map. Filters are shared with the map, and clicking a dot flies to that star:
+**Charts** (button at the top) plots the same objects over the map. Filters are shared with the map:
 
 **Explorer**: 9,201 KOIs by orbital period × planet radius. Candidates are coloured by the model's probability; the legend doubles as the filter.
 
 ![Explorer](docs/screenshots/explorer.png)
 
-**System view**: clicking a dot (or searching `K00750`) opens that star's system, with orbits at their real period ratios and the star tinted by its temperature.
+**System view**: clicking a dot shows that star's system in the panel at the bottom right, with orbits at their real period ratios and the star tinted by its temperature; **Visit in 3D** flies the map there.
 
 ![System view](docs/screenshots/system.png)
 
@@ -44,9 +44,6 @@ The journey runs **Milky Way › Solar System › Kepler field › star system**
 
 ![Sky map](docs/screenshots/sky.jpg)
 
-**3D from Earth**: each star placed by its direction and its distance from Earth. Kepler stared down one narrow cone of the Galaxy; most of its stars sit within about 5,000 light-years. The line points at the open system (here Kepler-90, about 2,640 ± 390 light-years).
-
-![3D from Earth](docs/screenshots/3d.jpg)
 
 ## What the three labels mean
 
@@ -151,7 +148,7 @@ kepler-exoplanet-classification/
     ├── explorer.html                redirect: old charts link → index.html#charts
     ├── data.json                    9,201 KOIs: period, radius, model probability, sky position, distance
     ├── fonts/geist-latin.woff2      self-hosted Geist
-    └── screenshots/                 README screenshots (8)
+    └── screenshots/                 README screenshots (7)
 ```
 
 ## Running
@@ -187,7 +184,7 @@ node check_site.js && node check_geo.mjs # self-checks
 - `koi_time0bk` (transit epoch) is among the base features and may partly encode observation timing rather than physics.
 - The Milky Way in the space map is an illustrative model (published bar and arm shapes, Sun at 26,700 ly); only the Kepler stars are placed from data.
 - Solar System positions use JPL's approximate elements, good to a fraction of a degree between 1800 and 2050; the belts and the Oort cloud are drawn as models of their published extent.
-- Distances in the explorer come from the Kepler DR25 stellar table (isochrone fits, Mathur et al. 2017), not Gaia parallaxes; the median uncertainty is about ±22%. 30 stars with fitted distances of 0 or above 10,000 pc are treated as unknown, and the 3D view leaves out the under 1% of stars beyond 16,000 light-years.
+- Distances in the explorer come from the Kepler DR25 stellar table (isochrone fits, Mathur et al. 2017), not Gaia parallaxes; the median uncertainty is about ±22%. 30 stars with fitted distances of 0 or above 10,000 pc are treated as unknown.
 
 ## Data source
 

@@ -125,6 +125,10 @@
   .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
 
   .rows { margin: 4px 0 14px; max-height: 260px; overflow-y: auto; }
+  .card { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
+  .card h3 { margin: 0; font-size: 16px; font-weight: 500; }
+  .card .sub { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+  .card canvas { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 12px 0; border-radius: 12px; background: #05011a; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { position: sticky; top: 0; background: var(--ink-raised); text-align: left; font-weight: 400; color: var(--text-2); padding: 6px 8px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
   td { padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -177,6 +181,7 @@
     .find input { width: 100%; }
     .hint { display: none; }
     .charts { top: 150px; left: 12px; right: 12px; bottom: 12px; z-index: 3; }  /* on phones the charts take the screen; close them to reach the filters */
+    .charts.has-sel { bottom: calc(46vh + 24px); }  /* a picked star shows in the sheet below */
     .crumbs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
     .crumbs button { white-space: nowrap; padding: 5px 8px; font-size: 12px; }
     .cbar h2 { font-size: 15px; flex-basis: 100%; }
