@@ -59,6 +59,13 @@
   }
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
   .bar h2 { margin: 0; font-size: 16px; font-weight: 500; }
+  .views { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); }
+  .views button {
+    font: inherit; font-size: 13px; color: var(--text-2); background: none; border: 0; border-radius: 7px;
+    padding: 4px 10px; cursor: pointer; transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  .views button:hover { color: var(--text); }
+  .views button[aria-pressed="true"] { color: #fff; background: var(--violet); box-shadow: inset 0 -4px 8px rgba(164, 143, 255, 0.35); }
   .find { position: relative; margin-left: auto; }
   .find svg { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
   .find input {
@@ -106,6 +113,8 @@
 
   .system .head { padding: 16px 18px 0; }
   .system .meta { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
+  .system .where { color: var(--text); }
+  .system .where:empty { display: none; }
   .sky { position: relative; margin: 14px 18px; }
   canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; background: #05011a; }
   .empty { position: absolute; inset: auto 0 18px; text-align: center; font-size: 13px; color: var(--text-2); }
@@ -128,7 +137,9 @@
     h1 { font-size: 34px; }
     .bar { padding: 12px 14px; }
     .bar h2 { font-size: 15px; }
-    .find { order: 3; flex-basis: 100%; margin-left: 0; }
+    .views { order: 3; flex-basis: 100%; }
+    .views button { flex: 1; }
+    .find { order: 4; flex-basis: 100%; margin-left: 0; }
     .find input { width: 100%; }
     .masthead .mark { width: 36px; height: 36px; }
     #plot { min-height: max(360px, 62vh); }
@@ -147,7 +158,7 @@
   </svg>
   <div>
     <h1>Kepler Planet Explorer</h1>
-    <p class="lede">Every dot is a signal NASA's Kepler telescope flagged as a possible planet, placed by how long its orbit takes and how big it would be. Click any dot, or search for one, to open its star system.</p>
+    <p class="lede">Every dot is a signal NASA's Kepler telescope flagged as a possible planet, placed by how long its orbit takes and how big it would be. Click any dot, or search for one, to open its star system, then switch to the sky map or the 3D view to see where it is from Earth.</p>
   </div>
 </header>
 
@@ -155,6 +166,11 @@
   <section class="window plotwin" aria-labelledby="plotTitle">
     <div class="bar">
       <h2 id="plotTitle">Orbital period × planet radius</h2>
+      <div class="views" role="group" aria-label="View">
+        <button type="button" data-view="pr" aria-pressed="true">Orbits</button>
+        <button type="button" data-view="sky" aria-pressed="false">Sky map</button>
+        <button type="button" data-view="3d" aria-pressed="false">3D from Earth</button>
+      </div>
       <form class="find" id="find" role="search">
         <label class="sr" for="q">Find a planet or star</label>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="m10.5 10.5 3.25 3.25"/></svg>
@@ -186,6 +202,7 @@
       <div class="head" aria-live="polite">
         <h2 id="sysTitle">No system open</h2>
         <p class="meta" id="sysMeta">Orbits are circles drawn at their real period ratios. Sizes are not to scale.</p>
+        <p class="meta where" id="sysWhere"></p>
       </div>
       <div class="sky">
         <canvas id="orbit" aria-label="Animated orbits of the selected star system"></canvas>
@@ -211,9 +228,18 @@ let D, N, selected = null, opened = 0;
 
 fetch("data.json").then(r => r.json()).then(d => {
   D = d; N = d.kepid.length;
+  D.xyz = D.kepid.map((_, i) => ly(i) != null && ly(i) <= MAX_3D_LY ? project(D.ra[i], D.dec[i], ly(i)) : null);
   for (const k of "CKF") document.getElementById("n" + k).textContent = idx(i => D.koi_disposition[i] === k).length.toLocaleString("en");
   draw();
-  plotEl.on("plotly_click", e => pickSystem(e.points[0].customdata, true));
+  plotEl.on("plotly_click", e => { const id = e.points[0]?.customdata; if (view !== "3d" && id != null) pickSystem(id, true); });
+  // 3D: Plotly's gl click is unreliable, so open the hovered star on a click that did not rotate the scene
+  let hoverId = null, downAt = null;
+  plotEl.on("plotly_hover", e => { hoverId = e.points[0]?.customdata ?? null; });  // Earth and the sight line carry no star
+  plotEl.on("plotly_unhover", () => { hoverId = null; });
+  plotEl.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; }, true);
+  plotEl.addEventListener("click", e => {
+    if (view === "3d" && hoverId != null && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) pickSystem(hoverId, true);
+  }, true);
   const m = location.hash.match(/kic=(\d+)/);
   if (m && D.kepid.includes(+m[1])) pickSystem(+m[1]);
 }).catch(() => { document.getElementById("shown").textContent = "Could not load data.json"; });
@@ -222,46 +248,112 @@ function idx(pred) { const out = []; for (let i = 0; i < N; i++) if (pred(i)) ou
 const pct = p => Math.round(p * 100) + "%";
 const narrow = () => matchMedia("(max-width: 980px)").matches;
 
+// Three views of the same dots: period × radius, where they sit on the sky, and how far they are from Earth
+const VIEWS = {
+  pr: { title: "Orbital period × planet radius", label: "Scatter plot of Kepler objects by orbital period and planet radius" },
+  sky: { title: "Where they are on the sky", label: "Sky map of Kepler objects by right ascension and declination" },
+  "3d": { title: "How far they are from Earth", label: "3D view of Kepler objects placed by direction and distance from Earth" },
+};
+let view = "pr";
+const LY_PER_PC = 3.26156, FIELD_RA = 290.67, FIELD_DEC = 44.5;  // centre of the Kepler field
+const MAX_3D_LY = 16000;  // ponytail: ~1% of stars lie farther; they would stretch the 3D box, so the view leaves them out and says so
+function project(raDeg, decDeg, dLy) {  // Earth at the origin; x points at the field centre
+  const r = Math.PI / 180, a = raDeg * r, d = decDeg * r, a0 = FIELD_RA * r, d0 = FIELD_DEC * r;
+  const v = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+  const los = [Math.cos(d0) * Math.cos(a0), Math.cos(d0) * Math.sin(a0), Math.sin(d0)];
+  const east = [-Math.sin(a0), Math.cos(a0), 0];
+  const north = [-Math.sin(d0) * Math.cos(a0), -Math.sin(d0) * Math.sin(a0), Math.cos(d0)];
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  return [dLy * dot(v, los), dLy * dot(v, east), dLy * dot(v, north)];
+}
+const ly = i => D.dist_pc[i] != null ? D.dist_pc[i] * LY_PER_PC : null;
+const fmtLy = v => (v >= 1000 ? Math.round(v / 10) * 10 : Math.round(v)).toLocaleString("en");
+
+function coords(ids) {
+  if (view === "sky") return { x: ids.map(i => D.ra[i]), y: ids.map(i => D.dec[i]) };
+  if (view === "3d") return { x: ids.map(i => D.xyz[i][0]), y: ids.map(i => D.xyz[i][1]), z: ids.map(i => D.xyz[i][2]) };
+  return { x: ids.map(i => D.koi_period[i]), y: ids.map(i => D.koi_prad[i]) };
+}
+const HOVER = {
+  pr: "%{text}<br>Orbit %{x:.2f} days · Radius %{y:.2f}× Earth<extra></extra>",
+  sky: "%{text}<br>RA %{x:.2f}° · Dec %{y:.2f}°<extra></extra>",
+  "3d": "%{text}<extra></extra>",
+};
 function trace(ids, marker) {
   return {
-    type: "scatter", mode: "markers",  // ponytail: SVG renderer; 9k points is fine, switch to scattergl past ~30k
-    x: ids.map(i => D.koi_period[i]), y: ids.map(i => D.koi_prad[i]),
+    type: view === "3d" ? "scatter3d" : "scatter", mode: "markers",  // ponytail: SVG renderer in 2D; 9k points is fine, scattergl past ~30k
+    ...coords(ids),
     customdata: ids.map(i => D.kepid[i]),
     text: ids.map(i => `<b>${D.kepoi_name[i]}</b>  ${STATUS[D.koi_disposition[i]][0]}` +
-      (D.p_confirmed_like[i] != null ? `<br>Resembles known planets: ${pct(D.p_confirmed_like[i])}` : "")),
-    hovertemplate: "%{text}<br>Orbit %{x:.2f} days · Radius %{y:.2f}× Earth<extra></extra>",
-    marker,
+      (D.p_confirmed_like[i] != null ? `<br>Resembles known planets: ${pct(D.p_confirmed_like[i])}` : "") +
+      (view === "3d" ? `<br>≈ ${fmtLy(ly(i))} light-years from Earth` : "")),
+    hovertemplate: HOVER[view],
+    // 3D: smaller and fainter so the dense near field keeps its texture (scatter3d takes one opacity per trace)
+    marker: view === "3d" ? { ...marker, size: marker.size * 0.45, opacity: Array.isArray(marker.opacity) ? 0.8 : Math.min(marker.opacity, 0.5) } : marker,
   };
 }
 
 function draw() {
   const pMin = +document.getElementById("pMin").value;
-  const traces = [];
-  const f = idx(i => show.F && D.koi_disposition[i] === "F");
-  const c = idx(i => show.C && D.koi_disposition[i] === "C");
-  const k = idx(i => show.K && D.koi_disposition[i] === "K" && (D.p_confirmed_like[i] ?? 0) >= pMin);
-  traces.push(trace(f, { size: 4, color: "#5a5379", opacity: 0.55 }));
-  traces.push(trace(k, { size: 6, symbol: "diamond", color: k.map(i => D.p_confirmed_like[i]), opacity: k.map(i => 0.6 + 0.4 * D.p_confirmed_like[i]), colorscale: CAND_SCALE, cmin: 0, cmax: 1, line: { width: 0 } }));
-  traces.push(trace(c, narrow() ? { size: 4, color: "#d9d2ff", opacity: 0.6 } : { size: 5, color: "#d9d2ff", opacity: 0.85 }));
-  if (selected) traces.push({
-    type: "scatter", mode: "markers", hoverinfo: "skip",
-    x: selected.map(s => s.P), y: selected.map(s => s.R),
-    marker: { size: 16, symbol: "circle-open", color: "#ffffff", line: { width: 1.5 } },
-  });
-  document.getElementById("shown").textContent = `${(f.length + c.length + k.length).toLocaleString("en")} shown`;
-  const axis = { type: "log", gridcolor: "rgba(255,255,255,0.05)", zeroline: false, linecolor: "rgba(255,255,255,0.12)", tickfont: { color: "rgba(239,237,253,0.64)", size: 12 } };
-  Plotly.react(plotEl, traces, {
-    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: false,
+  const has = i => view !== "3d" || D.xyz[i];
+  const f = idx(i => show.F && D.koi_disposition[i] === "F" && has(i));
+  const c = idx(i => show.C && D.koi_disposition[i] === "C" && has(i));
+  const k = idx(i => show.K && D.koi_disposition[i] === "K" && (D.p_confirmed_like[i] ?? 0) >= pMin && has(i));
+  const traces = [
+    trace(f, { size: 4, color: "#5a5379", opacity: 0.55 }),
+    trace(k, { size: 6, symbol: "diamond", color: k.map(i => D.p_confirmed_like[i]), opacity: k.map(i => 0.6 + 0.4 * D.p_confirmed_like[i]), colorscale: CAND_SCALE, cmin: 0, cmax: 1, line: { width: 0 } }),
+    trace(c, narrow() ? { size: 4, color: "#d9d2ff", opacity: 0.6 } : { size: 5, color: "#d9d2ff", opacity: 0.85 }),
+  ];
+  if (view === "3d") {
+    traces.push({ type: "scatter3d", mode: "markers+text", x: [0], y: [0], z: [0], text: ["Earth"], textposition: "top center",
+      textfont: { color: "#efedfd", size: 13 }, hoverinfo: "skip", marker: { size: 6, color: "#8fd3ff" } });
+    const s = selected && D.xyz[selected.row];
+    if (s) traces.push({ type: "scatter3d", mode: "lines+markers", x: [0, s[0]], y: [0, s[1]], z: [0, s[2]], hoverinfo: "skip",
+      line: { color: "rgba(255,255,255,0.55)", width: 2 }, marker: { size: [0, 9], symbol: "circle-open", color: "#ffffff" } });
+  } else if (selected) {
+    const at = view === "sky" ? [[D.ra[selected.row]], [D.dec[selected.row]]] : [selected.map(s => s.P), selected.map(s => s.R)];
+    traces.push({ type: "scatter", mode: "markers", hoverinfo: "skip", x: at[0], y: at[1],
+      marker: { size: 16, symbol: "circle-open", color: "#ffffff", line: { width: 1.5 } } });
+  }
+  const n = f.length + c.length + k.length;
+  document.getElementById("shown").textContent = view === "3d" ? `${n.toLocaleString("en")} within 16,000 ly` : `${n.toLocaleString("en")} shown`;
+  document.getElementById("plotTitle").textContent = VIEWS[view].title;
+  plotEl.setAttribute("aria-label", VIEWS[view].label);
+
+  const tick = { color: "rgba(239,237,253,0.64)", size: 12 };
+  const axis = { gridcolor: "rgba(255,255,255,0.05)", zeroline: false, linecolor: "rgba(255,255,255,0.12)", tickfont: tick };
+  const layout = {
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", showlegend: false, uirevision: view,
     font: { family: "Geist, system-ui, sans-serif", color: "#efedfd" },
-    xaxis: { ...axis, title: { text: "Orbital period (days)", font: { size: 13 } }, range: [-0.45, 3.4], tickvals: [1, 10, 100, 1000], ticktext: ["1", "10", "100", "1,000"] },  // ponytail: clips 2 objects past 2,500 d; pan to see them
-    yaxis: { ...axis, title: { text: "Planet radius (Earth = 1)", font: { size: 13 } }, range: [-0.5, 2], tickvals: [0.5, 1, 2, 4, 10, 20, 50, 100], ticktext: ["0.5", "1", "2", "4", "10", "20", "50", "100"] },
     hoverlabel: { bgcolor: "#140b33", bordercolor: "#7c5cff", font: { family: "Geist, system-ui, sans-serif", color: "#efedfd", size: 13 } },
     modebar: { bgcolor: "rgba(0,0,0,0)", color: "rgba(239,237,253,0.45)", activecolor: "#a48fff" },
     hovermode: "closest", hoverdistance: 24,
-    dragmode: matchMedia("(max-width: 980px)").matches ? false : "zoom",  // touch: let the page scroll
-    margin: { t: 16, r: 16, b: 52, l: 60 },
-  }, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"] });
+    dragmode: view === "3d" ? "turntable" : narrow() ? false : "zoom",  // touch: let the page scroll in 2D
+    margin: view === "3d" ? { t: 0, r: 0, b: 0, l: 0 } : { t: 16, r: 16, b: 52, l: 60 },
+  };
+  if (view === "pr") {
+    layout.xaxis = { ...axis, type: "log", title: { text: "Orbital period (days)", font: { size: 13 } }, range: [-0.45, 3.4], tickvals: [1, 10, 100, 1000], ticktext: ["1", "10", "100", "1,000"] };  // ponytail: clips 2 objects past 2,500 d; pan to see them
+    layout.yaxis = { ...axis, type: "log", title: { text: "Planet radius (Earth = 1)", font: { size: 13 } }, range: [-0.5, 2], tickvals: [0.5, 1, 2, 4, 10, 20, 50, 100], ticktext: ["0.5", "1", "2", "4", "10", "20", "50", "100"] };
+  } else if (view === "sky") {
+    // east is left on a sky map; one degree of RA is cos(dec) degrees of sky
+    layout.xaxis = { ...axis, autorange: "reversed", title: { text: "Right ascension (°) · east ←", font: { size: 13 } }, ticksuffix: "°" };
+    layout.yaxis = { ...axis, title: { text: "Declination (°)", font: { size: 13 } }, ticksuffix: "°", scaleanchor: "x", scaleratio: 1 / Math.cos(FIELD_DEC * Math.PI / 180) };
+  } else {
+    const ax3 = title => ({ title: { text: title, font: { size: 12 } }, gridcolor: "rgba(255,255,255,0.07)", zeroline: false, showbackground: false, color: "rgba(239,237,253,0.64)", tickfont: { size: 11 } });
+    layout.scene = {
+      bgcolor: "rgba(0,0,0,0)", aspectmode: "data",
+      xaxis: ax3("Toward the Kepler field (light-years)"), yaxis: ax3("East–west (ly)"), zaxis: ax3("North–south (ly)"),
+      camera: { eye: { x: -1.5, y: -2.7, z: 1.0 }, center: { x: -0.35, y: 0, z: -0.1 } },
+    };
+  }
+  Plotly.react(plotEl, traces, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"] });
 }
+
+for (const b of document.querySelectorAll(".views button")) b.onclick = () => {
+  view = b.dataset.view;
+  for (const o of document.querySelectorAll(".views button")) o.setAttribute("aria-pressed", o === b);
+  draw();
+};
 
 for (const b of document.querySelectorAll(".layer")) b.onclick = () => {
   show[b.dataset.k] = !show[b.dataset.k];
@@ -298,8 +390,13 @@ function pickSystem(kepid, fromClick) {
   })).sort((x, y) => x.P - y.P);
   const teff = D.koi_steff[rows[0]];
   selected.teff = teff;
+  selected.row = rows[0];
   document.getElementById("sysTitle").textContent = `Star KIC ${kepid}`;
   document.getElementById("sysMeta").textContent = `${selected.length} object${selected.length > 1 ? "s" : ""} · ${teff ? teff.toLocaleString("en") + " K surface" : "temperature unknown"} · sizes not to scale`;
+  const r0 = rows[0], dLy = ly(r0);
+  document.getElementById("sysWhere").textContent = (dLy != null
+    ? `About ${fmtLy(dLy)} light-years from Earth (± ${fmtLy(D.dist_err_pc[r0] * LY_PER_PC)})`
+    : "Distance unknown") + ` · RA ${D.ra[r0].toFixed(2)}°, Dec +${D.dec[r0].toFixed(2)}°, in the Cygnus–Lyra field`;
   document.getElementById("empty").hidden = true;
   const hasGuess = selected.some(s => s.p != null);
   document.getElementById("rows").hidden = false;
@@ -336,7 +433,7 @@ function frame(t) {
   ctx.clearRect(0, 0, W, H);
   for (const [x, y, a] of STARS) { ctx.fillStyle = `rgba(239,237,253,${a * 0.35})`; ctx.fillRect(x * W, y * H, u, u); }
 
-  const open = selected ? (reduceMotion ? 1 : 1 - Math.pow(2, -10 * Math.min(1, (t - opened) / 1100))) : 0;
+  const open = selected ? (reduceMotion ? 1 : 1 - Math.pow(2, -10 * Math.min(1, Math.max(0, t - opened) / 1100))) : 0;  // rAF time can trail performance.now()
   // Reflect's eclipse orb: a dark disc with a violet rim; opening a system lights it into the star
   const R = 40 * u, glowR = 130 * u;
   const halo = ctx.createRadialGradient(c, cy, R * 0.6, c, cy, glowR);
