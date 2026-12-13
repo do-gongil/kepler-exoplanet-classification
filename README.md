@@ -1,92 +1,146 @@
 # Kepler Exoplanet Classification
 
-Classifying Kepler Objects of Interest (KOI) as confirmed planets vs. false
-positives, using the NASA Exoplanet Archive cumulative KOI table
-(9,564 rows: 4,839 FALSE POSITIVE / 2,748 CONFIRMED / 1,977 CANDIDATE).
-Candidates are never used for training; they are only scored at the end.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white)
 
-This project started as a check of a social-media post claiming 94.8%
-accuracy, AUC 0.984, and 349 candidates flagged at >90% probability.
-The experiments below ask how much of that is reachable **without data
-leakage**, and what actually drives the gap.
+English · [한국어](README.ko.md)
 
-## Headline results
+Classifies Kepler Objects of Interest (KOI) from the NASA Exoplanet Archive as confirmed planets or false positives, then scores the unconfirmed candidates.
+It started as a check of a social-media post claiming 94.8% accuracy, AUC 0.984 and 349 candidates above 90% — how much of that is reachable **without data leakage**?
+
+**[Live explorer](https://do-gongil.github.io/kepler-exoplanet-classification/)**: every KOI plotted by orbital period and radius; click a dot or search a KOI to open its star system.
+
+## Demo
+
+**Explorer**: 9,201 KOIs by orbital period × planet radius. Candidates are coloured by the model's probability; the legend doubles as the filter.
+
+![Explorer](docs/screenshots/explorer.png)
+
+**System view**: clicking a dot (or searching `K00750`) opens that star's system, with orbits at their real period ratios and the star tinted by its temperature.
+
+![System view](docs/screenshots/system.png)
+
+## Results
 
 | Experiment | Accuracy | AUC | Candidates p>0.9 |
 |---|---:|---:|---:|
-| Baseline Random Forest (12 features) | 0.9335 | 0.9781 | 61 |
-| Tuned HistGradientBoosting (12 features) | 0.9348 | 0.9811 | 305 |
-| Expanded 44 features, retuned HGB | **0.9611** | **0.9894** | **417** |
-| Post's claim (for reference) | 0.948 | 0.984 | 349 |
+| Baseline Random Forest, 12 features | 0.9335 | 0.9781 | 61 |
+| Tuned HistGradientBoosting, 12 features | 0.9348 | 0.9811 | 305 |
+| Retuned HGB, 44 features (test split) | 0.9611 | 0.9894 | 417 |
+| Retuned HGB, 44 features (5-fold CV, star-grouped) | **0.9474** | **0.9856** | – |
+| Post's claim, for reference | 0.948 | 0.984 | 349 |
 
-The claimed numbers are reachable — and exceeded — without leakage,
-mainly through feature selection rather than hyperparameter tuning.
+The claim is reachable without leakage, and mostly through features rather than tuning. The single test split (0.9611) turned out to be a lucky one; cross-validation over all labelled rows puts the 44-feature model at about **0.95**, the same as the claim rather than above it.
+
+## How it works
+
+Each script is one experiment; it reads the downloaded table and writes a JSON/CSV summary that the next step or the README cites.
+
+```mermaid
+flowchart LR
+    TAP[("NASA Exoplanet Archive<br/>TAP · cumulative table")] -->|"12 base columns"| CSV["kepler_cumulative.csv"]
+    TAP -->|"19 extra columns"| EXT["kepler_cumulative_extra.csv"]
+    TAP -->|"+ leakage columns"| LEAK["kepler_cumulative_with_leakage.csv"]
+    CSV --> B["kepler_baseline.py<br/>LR · RF, 80/20 split"] --> M["metrics.json<br/>candidates_scored.csv"]
+    LEAK --> L["kepler_leakage_comparison.py"] --> LJ["leakage_comparison.json"]
+    CSV --> H["kepler_hyperparameter_search.py<br/>40 RF + 40 HGB, 5-fold CV"] --> HJ["hyperparameter_search.json"]
+    CSV --> F["kepler_feature_expansion.py<br/>12 → 44 features"]
+    EXT --> F --> FJ["feature_expansion.json"]
+    F --> R["kepler_retune_expanded.py<br/>retune · refit on all rows"] --> RJ["retune_expanded44.json<br/>candidates_scored_expanded44.csv"]
+    R --> G["kepler_group_split.py<br/>StratifiedGroupKFold(kepid)"] --> GJ["group_split.json"]
+    RJ --> S["make_site_data.py"] --> SITE["docs/data.json → docs/index.html<br/>GitHub Pages"]
+```
 
 ## Leakage matters more than tuning
 
-`koi_score`, `koi_pdisposition`, and the `koi_fpflag_*` columns are
-products of the disposition process itself, so they are excluded
-everywhere except in the leakage comparison. Adding them back on the
-same split inflates Random Forest accuracy from 0.9335 to:
+`koi_score`, `koi_pdisposition` and the `koi_fpflag_*` columns are products of the disposition process itself, so they are excluded everywhere except the leakage comparison. Adding them back on the same split inflates Random Forest accuracy from 0.9335 to:
 
-- `+koi_score`: 0.9809 (513 candidates p>0.9)
-- `+koi_fpflag_*`: 0.9947 (550 candidates)
-- `+koi_pdisposition`: 0.9993 (1,976 of 1,977 candidates)
+| Added columns | Accuracy | Candidates p>0.9 |
+|---|---:|---:|
+| `koi_score` | 0.9809 | 513 |
+| `koi_fpflag_*` (4) | 0.9947 | 550 |
+| `koi_pdisposition` | 0.9993 | 1,976 of 1,977 |
 
-`koi_pdisposition` is effectively an answer key: 2,739 of 2,748
-CONFIRMED rows are labelled CANDIDATE there, and 4,838 of 4,839
-FALSE POSITIVE rows are labelled FALSE POSITIVE.
+`koi_pdisposition` is effectively an answer key: 2,739 of 2,748 CONFIRMED rows are labelled CANDIDATE there, and 4,838 of 4,839 FALSE POSITIVE rows are labelled FALSE POSITIVE.
 
-## What closed the gap
+## Experiments
 
-1. **Baseline** (`kepler_baseline.py`) — 12 physical/stellar features,
-   median imputation, stratified 80/20 split. Logistic regression
-   0.8254 / 0.8987, Random Forest 0.9335 / 0.9781.
-2. **Leakage comparison** (`kepler_leakage_comparison.py`) — same split,
-   feature sets with leakage columns added back one group at a time.
-3. **Hyperparameter search** (`kepler_hyperparameter_search.py`) —
-   40 Random Forest + 40 HistGradientBoosting combinations, 5-fold CV
-   (AUC) on the training split only. Tuning RF did not help
-   (0.9328 / 0.9771); switching to HGB helped a little (0.9348 / 0.9811).
-4. **Feature expansion** (`kepler_feature_expansion.py`) — engineered
-   features, 9 more physical columns, 3 TCE statistics, and 6
-   uncertainty (`err1`) columns. CV AUC rose 0.9766 → 0.9860 and CV
-   accuracy 0.9268 → 0.9461 at 44 features. `koi_count` is reported
-   separately as a multiplicity proxy and excluded from the main model.
-5. **Retune + rescore** (`kepler_retune_expanded.py`) — 40-combination
-   search on the 44 features, one test-split check
-   (0.9611 / 0.9894), then candidates rescored with a model refit on
-   all labelled rows: 417 of 1,977 at p>0.9.
+1. **Baseline** (`kepler_baseline.py`): 12 physical and stellar features, median imputation, stratified 80/20 split. Logistic regression 0.8254 / 0.8987, Random Forest 0.9335 / 0.9781.
+2. **Leakage comparison** (`kepler_leakage_comparison.py`): the same split, with leakage columns added back one group at a time.
+3. **Hyperparameter search** (`kepler_hyperparameter_search.py`): 40 Random Forest + 40 HistGradientBoosting combinations, 5-fold CV (AUC) on the training split only. Tuning RF did not help (0.9328 / 0.9771); switching to HGB helped a little (0.9348 / 0.9811).
+4. **Feature expansion** (`kepler_feature_expansion.py`): engineered ratios and logs, 9 more physical columns, 3 TCE statistics and 6 uncertainty (`err1`) columns. CV AUC 0.9766 → 0.9860 and CV accuracy 0.9268 → 0.9461 at 44 features. `koi_count` is reported separately as a multiplicity proxy and kept out of the main model.
+5. **Retune + rescore** (`kepler_retune_expanded.py`): a 40-combination search on the 44 features, one test-split check (0.9611 / 0.9894), then the candidates rescored with a model refit on all labelled rows: 417 of 1,977 at p>0.9.
+6. **Same-star split check** (`kepler_group_split.py`): KOIs on multi-candidate stars are 82% CONFIRMED vs. 24% on single-candidate stars and share identical stellar features, so a KOI-level split could let a model memorise the star. Grouping folds by `kepid` changes little:
+
+   | Setup | Random split acc / AUC | Star-grouped acc / AUC |
+   |---|---:|---:|
+   | Baseline RF, 12 features | 0.9225 / 0.9735 | 0.9197 / 0.9726 |
+   | Retuned HGB, 44 features | 0.9485 / 0.9871 | 0.9474 / 0.9856 |
+
+## Folder structure
+
+```
+kepler-exoplanet-classification/
+├── kepler_baseline.py               experiment 1 · downloads kepler_cumulative.csv
+├── kepler_baseline.ipynb            notebook version of the baseline
+├── kepler_leakage_comparison.py     experiment 2 · downloads the leakage table
+├── kepler_hyperparameter_search.py  experiment 3
+├── kepler_feature_expansion.py      experiment 4 · downloads kepler_cumulative_extra.csv
+├── kepler_retune_expanded.py        experiment 5 · COLS44 and engineer() live here
+├── kepler_group_split.py            experiment 6
+├── make_site_data.py                builds docs/data.json for the explorer
+├── check_site.js                    self-check for the explorer's search parser
+├── *.json, candidates_scored*.csv   committed result summaries
+├── requirements.txt
+└── docs/                            GitHub Pages root
+    ├── index.html                   the explorer (single static file, Plotly from CDN)
+    ├── data.json                    9,201 KOIs with period, radius, model probability
+    ├── fonts/geist-latin.woff2      self-hosted Geist
+    └── screenshots/                 README screenshots (2)
+```
+
+## Running
+
+```bash
+git clone https://github.com/do-gongil/kepler-exoplanet-classification.git
+cd kepler-exoplanet-classification
+pip install -r requirements.txt
+python kepler_baseline.py               # downloads kepler_cumulative.csv
+python kepler_leakage_comparison.py
+python kepler_hyperparameter_search.py
+python kepler_feature_expansion.py      # downloads kepler_cumulative_extra.csv
+python kepler_retune_expanded.py
+python kepler_group_split.py
+```
+
+The data files come from the NASA Exoplanet Archive TAP service and are not committed. The table is updated over time, so a fresh download can shift the numbers slightly.
+
+To rebuild and preview the explorer:
+
+```bash
+python make_site_data.py                # writes docs/data.json
+cd docs && python -m http.server        # http://localhost:8000
+node check_site.js                      # search parser self-check
+```
 
 ## Caveats
 
-- A high candidate probability is not a confirmed planet; follow-up
-  observation is still required.
-- TCE statistics are missing for 0.4% of CONFIRMED vs. 13.8% of
-  FALSE POSITIVE vs. 23.3% of CANDIDATE rows, so part of that tier's
-  gain may come from missingness patterns rather than physics.
-- The test split was checked in several experiments, so the final
-  test numbers are not a pristine held-out evaluation.
-- Candidate counts before the last step came from training-split
-  models; the final 417 came from a model refit on all labelled rows.
-
-## Run it
-
-```bash
-pip install -r requirements.txt
-python kepler_baseline.py              # downloads kepler_cumulative.csv
-python kepler_leakage_comparison.py
-python kepler_hyperparameter_search.py
-python kepler_feature_expansion.py     # downloads kepler_cumulative_extra.csv
-python kepler_retune_expanded.py
-```
-
-Data files are downloaded from the NASA Exoplanet Archive TAP service
-and are not committed to this repository. Result summaries from the
-runs above are committed as JSON/CSV files next to the scripts.
+- A high candidate probability is not a confirmed planet; follow-up observation is still required.
+- TCE statistics are missing for 0.4% of CONFIRMED vs. 13.8% of FALSE POSITIVE vs. 23.3% of CANDIDATE rows, so part of that tier's gain may come from missingness patterns rather than physics.
+- The test split was looked at in several experiments, so the test numbers are not a pristine held-out evaluation; prefer the cross-validated figures.
+- Candidate counts before the last step came from training-split models; the final 417 came from a model refit on all labelled rows.
+- `koi_time0bk` (transit epoch) is among the base features and may partly encode observation timing rather than physics.
 
 ## Data source
 
-NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table
-(DOI: 10.26133/NEA4), via
-`https://exoplanetarchive.ipac.caltech.edu/TAP/sync`.
+NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26133/NEA4](https://doi.org/10.26133/NEA4)), via `https://exoplanetarchive.ipac.caltech.edu/TAP/sync`.
+
+## Stack
+
+`Python` `pandas` `scikit-learn` `Plotly.js` `GitHub Pages`
+
+## License
+
+MIT — see `LICENSE`. The NASA Exoplanet Archive data is not included and is subject to the archive's own terms.
