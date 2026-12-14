@@ -32,7 +32,7 @@ The journey runs **Milky Way › Solar System › Kepler field › star system**
 
 **Charts** (button at the top) plots the same objects over the map. Filters are shared with the map:
 
-**Explorer**: 9,201 KOIs by orbital period × planet radius. Candidates are coloured by the model's probability; the legend doubles as the filter.
+**Explorer**: 9,201 KOIs by orbital period × planet radius. Candidates are coloured by the model's probability; the layer switches and the slider in the panel filter both the chart and the map.
 
 ![Explorer](docs/screenshots/explorer.png)
 
@@ -127,7 +127,6 @@ flowchart LR
 ```
 kepler-exoplanet-classification/
 ├── kepler_baseline.py               experiment 1 · downloads kepler_cumulative.csv
-├── kepler_baseline.ipynb            notebook version of the baseline
 ├── kepler_leakage_comparison.py     experiment 2 · downloads the leakage table
 ├── kepler_hyperparameter_search.py  experiment 3
 ├── kepler_feature_expansion.py      experiment 4 · downloads kepler_cumulative_extra.csv
@@ -145,7 +144,6 @@ kepler-exoplanet-classification/
     ├── points.js                    shared point shader and glow textures
     ├── geo.js                       sky → Galactic coordinates, planet positions (JPL elements)
     ├── find.js                      search parser
-    ├── explorer.html                redirect: old charts link → index.html#charts
     ├── data.json                    9,201 KOIs: period, radius, model probability, sky position, distance
     ├── fonts/geist-latin.woff2      self-hosted Geist
     └── screenshots/                 README screenshots (7)
@@ -196,4 +194,4 @@ NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26
 
 ## License
 
-MIT — see `LICENSE`. The NASA Exoplanet Archive data is not included and is subject to the archive's own terms.
+Code: MIT — see `LICENSE`. `docs/data.json` and the result CSVs are derived from the NASA Exoplanet Archive; please acknowledge the archive when you reuse them. The Geist font in `docs/fonts/` is under the SIL Open Font License (`docs/fonts/OFL.txt`).

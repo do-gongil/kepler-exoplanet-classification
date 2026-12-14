@@ -1,6 +1,9 @@
 // Shared drawing helpers for the space map: soft round points sized in world units, glow textures.
 import * as THREE from "three";
 
+/** Candidate colour by model score (0 → 1); the map and the charts both use it. */
+export const CAND_SCALE = [[0, "#5641c4"], [0.55, "#8b5cf6"], [0.8, "#d65fd0"], [1, "#ff8fd8"]];
+
 const materials = [];
 let pixelScale = 1;
 /** Pixels per world unit at distance 1; every point material (existing and future) follows it. */

@@ -1,8 +1,9 @@
 // Charts overlay for the space map: the same Kepler objects as 2D plots. Filters are shared with the
 // map (passed in), and clicking a dot hands the star to the map. Plotly loads on first open.
+import { CAND_SCALE } from "./points.js";
+import { FIELD } from "./geo.js";
+
 const PLOTLY = "https://cdn.plot.ly/plotly-2.35.2.min.js";
-const CAND_SCALE = [[0, "#5641c4"], [0.55, "#8b5cf6"], [0.8, "#d65fd0"], [1, "#ff8fd8"]];
-const FIELD_DEC = 44.5;
 const VIEWS = {
   pr: { title: "Orbital period × planet radius", hover: "Orbit %{x:.2f} days · Radius %{y:.2f}× Earth" },
   sky: { title: "Where they are on the sky", hover: "RA %{x:.2f}° · Dec %{y:.2f}°" },
@@ -63,7 +64,7 @@ export function createCharts({ D, STATUS, filters, onPick, selectedRows }) {
     } else {
       // east is left on a sky map; one degree of RA is cos(dec) degrees of sky
       layout.xaxis = { ...axis, autorange: "reversed", title: { text: "Right ascension (°) · east ←", font: { size: 13 } }, ticksuffix: "°" };
-      layout.yaxis = { ...axis, title: { text: "Declination (°)", font: { size: 13 } }, ticksuffix: "°", scaleanchor: "x", scaleratio: 1 / Math.cos(FIELD_DEC * Math.PI / 180) };
+      layout.yaxis = { ...axis, title: { text: "Declination (°)", font: { size: 13 } }, ticksuffix: "°", scaleanchor: "x", scaleratio: 1 / Math.cos(FIELD.dec * Math.PI / 180) };
     }
     Plotly.react(plotEl, traces, layout, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"] });
     if (!bound) {

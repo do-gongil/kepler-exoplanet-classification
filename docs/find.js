@@ -1,4 +1,4 @@
-// Shared search parser for both pages (index.html space map, explorer.html charts).
+// Search parser for the space map (index.html); also loaded by check_site.js in Node.
 // Accepts "K00351", "351", "KOI-351.01", "KIC 11442793" or "11442793"; returns a kepid or null.
 // D is the column-oriented data.json object. Self-check: node check_site.js
 function findStar(q, D) {

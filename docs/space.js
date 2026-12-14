@@ -4,14 +4,14 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { worldPosition, SUN, LY_PER_PC, FIELD, jd, AU_PER_LY } from "./geo.js";
-import { pointMaterial, pointCloud, mulberry32, setPointScale, glowTexture } from "./points.js";
+import { pointMaterial, pointCloud, mulberry32, setPointScale, glowTexture, CAND_SCALE } from "./points.js";
 import { createSolar } from "./solar.js";
 import { createCharts } from "./charts.js";
 
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STATUS = { C: ["Confirmed", "#d9d2ff"], K: ["Candidate", "#c084fc"], F: ["False positive", "#5a5379"] };
-const RAMP = [[0, "#5641c4"], [0.55, "#8b5cf6"], [0.8, "#d65fd0"], [1, "#ff8fd8"]].map(([t, c]) => [t, new THREE.Color(c)]);
+const RAMP = CAND_SCALE.map(([t, c]) => [t, new THREE.Color(c)]);
 const candColor = p => {
   for (let i = 1; i < RAMP.length; i++) if (p <= RAMP[i][0]) {
     const [t0, c0] = RAMP[i - 1], [t1, c1] = RAMP[i];
@@ -29,7 +29,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 } catch {
-  $("loadMsg").innerHTML = 'This map needs WebGL, which your browser could not start. The <a href="explorer.html">charts view</a> shows the same data.';
+  $("loadMsg").innerHTML = 'This map needs WebGL, which your browser could not start. Try another browser, or turn on hardware acceleration.';
   throw new Error("WebGL unavailable");
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -221,9 +221,14 @@ const RATES = [[0, "Pause"], [1, "Day/s"], [7, "Week/s"], [30, "Month/s"], [365,
 // the Solar System spans 1 AU to 100,000 AU: jump between scales instead of scrolling through five decades
 const SCALES = [["Inner planets", 4], ["Giants", 48], ["Kuiper belt", 170], ["Heliopause", 520], ["Oort cloud", 270000]];
 const SCALE_DIR = new THREE.Vector3(0.18, 0.55, 0.82).normalize();
+const JD_MIN = jd(new Date("1800-01-01")), JD_MAX = jd(new Date("2050-12-31"));
 let simJD = jd(new Date()), rate = reduceMotion ? 0 : 7, focusBody = null, lastFocusPos = new THREE.Vector3();
 solar.setDate(simJD);
 const SOLAR_HOME = { pos: new THREE.Vector3(3, 10, 16), target: new THREE.Vector3(0, 0, 0) };
+function setRate(r) {
+  rate = r;
+  for (const o of document.querySelectorAll("[data-rate]")) o.setAttribute("aria-pressed", +o.dataset.rate === r);
+}
 const fmtDate = d => new Date((d - 2440587.5) * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const lightTime = au => { const s = au * 499.005; return s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`; };
 
@@ -356,10 +361,7 @@ function renderPanel() {
       <p>The violet line points at the Kepler field. Even the outer Oort cloud is less than a thousandth of the way to a typical Kepler star.</p>
       <div class="actions"><button class="primary" type="button" id="goField">Continue to the Kepler field →</button></div>
       <p class="note" style="margin-top:16px">Orbits and positions are real (NASA JPL approximate elements, good for 1800–2050); planet dots are enlarged so they can be seen. The Oort cloud has never been observed directly: its size is inferred from long-period comets, so it is drawn as a model. Click a planet to follow it.</p>`;
-    for (const b of body.querySelectorAll("[data-rate]")) b.onclick = () => {
-      rate = +b.dataset.rate;
-      for (const o of body.querySelectorAll("[data-rate]")) o.setAttribute("aria-pressed", o === b);
-    };
+    for (const b of body.querySelectorAll("[data-rate]")) b.onclick = () => setRate(+b.dataset.rate);
     for (const b of body.querySelectorAll("[data-d]")) b.onclick = () => {
       focusBody = null;
       flyTo(SCALE_DIR.clone().multiplyScalar(+b.dataset.d), new THREE.Vector3(), 1600);
@@ -624,6 +626,7 @@ function frame(t) {
   }
   if (scene === solar.scene) {
     simJD += rate * dt;
+    if (simJD < JD_MIN || simJD > JD_MAX) { simJD = Math.min(JD_MAX, Math.max(JD_MIN, simJD)); setRate(0); }  // JPL elements hold for 1800–2050 only
     solar.setDate(simJD);
     if (focusBody && !tween) {  // follow the planet as it moves
       const p = focusBody.sprite.position;

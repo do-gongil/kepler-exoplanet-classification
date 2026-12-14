@@ -32,7 +32,7 @@ NASA Exoplanet Archive의 Kepler 관심 천체(KOI)를 확인된 행성과 오�
 
 **Charts**(위쪽 버튼)는 같은 천체를 지도 위에 그래프로 보여주며, 필터는 지도와 공유합니다.
 
-**탐색기**: KOI 9,201개를 궤도 주기 × 행성 반지름으로 표시합니다. 후보는 모델 확률에 따라 색이 달라지고, 범례가 곧 필터입니다.
+**탐색기**: KOI 9,201개를 궤도 주기 × 행성 반지름으로 표시합니다. 후보는 모델 확률에 따라 색이 달라지고, 패널의 레이어 스위치와 슬라이더가 차트와 지도를 함께 거릅니다.
 
 ![탐색기](docs/screenshots/explorer.png)
 
@@ -127,7 +127,6 @@ flowchart LR
 ```
 kepler-exoplanet-classification/
 ├── kepler_baseline.py               실험 1 · kepler_cumulative.csv 다운로드
-├── kepler_baseline.ipynb            베이스라인 노트북 버전
 ├── kepler_leakage_comparison.py     실험 2 · 누수 컬럼 포함 테이블 다운로드
 ├── kepler_hyperparameter_search.py  실험 3
 ├── kepler_feature_expansion.py      실험 4 · kepler_cumulative_extra.csv 다운로드
@@ -145,7 +144,6 @@ kepler-exoplanet-classification/
     ├── points.js                    공용 점 셰이더와 빛 번짐 텍스처
     ├── geo.js                       하늘 좌표 → 은하 좌표, 행성 위치 (JPL 궤도 요소)
     ├── find.js                      검색 파서
-    ├── explorer.html                이전 차트 주소 → index.html#charts 로 이동
     ├── data.json                    KOI 9,201개의 주기·반지름·모델 확률·하늘 좌표·거리
     ├── fonts/geist-latin.woff2      자체 호스팅 Geist 폰트
     └── screenshots/                 README 스크린샷 (7)
@@ -196,4 +194,4 @@ NASA Exoplanet Archive, Kepler Objects of Interest Cumulative Table (DOI: [10.26
 
 ## License
 
-MIT — `LICENSE` 참고. NASA Exoplanet Archive 데이터는 포함되어 있지 않으며 아카이브 자체 이용 조건을 따릅니다.
+코드: MIT — `LICENSE` 참고. `docs/data.json`과 결과 CSV는 NASA Exoplanet Archive 데이터를 가공한 것이므로, 다시 쓸 때는 아카이브를 출처로 밝혀 주세요. `docs/fonts/`의 Geist 폰트는 SIL Open Font License를 따릅니다(`docs/fonts/OFL.txt`).

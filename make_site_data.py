@@ -29,6 +29,8 @@ pos = pd.read_csv(pos_path)
 ok = (pos["dist"] > 0) & (pos["dist"] <= MAX_DIST_PC)
 pos["dist_pc"] = pos["dist"].where(ok).round(1)
 pos["dist_err_pc"] = ((pos["dist_err1"].abs() + pos["dist_err2"].abs()) / 2).where(ok).round(1)  # 위·아래 오차의 평균 (err2도 양수로 저장돼 있음)
+err = pos["dist_err_pc"].dropna()
+assert (err >= 0).all() and err.median() < pos["dist_pc"].median(), "distance error looks wrong: check dist_err1/dist_err2 signs"
 pos[["ra", "dec"]] = pos[["ra", "dec"]].round(5)
 
 df = (pd.read_csv(HERE / "kepler_cumulative.csv")
