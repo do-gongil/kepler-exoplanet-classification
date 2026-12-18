@@ -61,10 +61,6 @@
   .charts-btn svg { width: 15px; height: 15px; }
   .charts-btn[aria-pressed="true"] { color: #fff; background: var(--violet); border-color: transparent; box-shadow: inset 0 -4px 8px rgba(164, 143, 255, 0.35); }
 
-  .views { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); width: fit-content; }
-  .views button { font-size: 13px; color: var(--text-2); background: none; border: 0; border-radius: 7px; padding: 4px 10px; cursor: pointer; transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out); }
-  .views button:hover { color: var(--text); }
-  .views button[aria-pressed="true"] { color: #fff; background: var(--violet); box-shadow: inset 0 -4px 8px rgba(164, 143, 255, 0.35); }
   .rates { margin: 4px 0 8px; flex-wrap: wrap; }
   .scales { flex-wrap: wrap; margin: 0 0 16px; }
   .group-label { margin: 0 0 6px !important; font-size: 13px !important; color: var(--text-2); }
@@ -79,7 +75,10 @@
   .icon-btn { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; color: var(--text-2); }
   .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
   .icon-btn svg { width: 15px; height: 15px; }
-  #plot { flex: 1; min-height: 0; }
+  #chartGrid { flex: 1; min-height: 0; overflow-y: auto; }
+  .chart-widget { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.02); overflow: hidden; }
+  .chart-widget h3 { margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--text-2); cursor: move; border-bottom: 1px solid var(--line); }
+  .chart-widget .plot { flex: 1; min-height: 0; }
 
   .panel { top: 24px; right: 24px; width: 380px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden; }
   .panel .head { padding: 20px 20px 4px; }
@@ -208,17 +207,14 @@
 
 <section class="hud charts glass" id="charts" hidden aria-labelledby="chartsTitle">
   <div class="cbar">
-    <h2 id="chartsTitle">Orbital period × planet radius</h2>
-    <div class="views" role="group" aria-label="Chart">
-      <button type="button" data-view="pr" aria-pressed="true">Orbits</button>
-      <button type="button" data-view="sky" aria-pressed="false">Sky map</button>
-    </div>
+    <h2 id="chartsTitle">Charts</h2>
     <span class="pill" id="shown">Loading…</span>
+    <button class="icon-btn" type="button" id="layoutReset" aria-label="Reset chart layout" title="Reset layout">↺</button>
     <button class="icon-btn" type="button" id="chartsClose" aria-label="Close charts">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
     </button>
   </div>
-  <div id="plot" role="img" aria-label="Plot of Kepler objects; click a dot to fly to its star"></div>
+  <div class="grid-stack" id="chartGrid"></div>
 </section>
 
 <aside class="hud panel glass" aria-live="polite">
